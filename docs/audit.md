@@ -12,21 +12,44 @@ What we evaluate: the operator agent (`python -m src.act`), which answers in wor
 
 ### A1 · The gate
 
-**Green run:** pull request `#<n>` · `<run link>` · last line: `<n>/10 passed · pass rate <x.xx> · threshold 0.7`
-**Red run:** pull request `#<n>` (closed, not merged) · `<run link>` · the change, as a one-line diff:
+**Green run:** pull request [#21](https://github.com/Murman-Gorgadze/Building-AI-powered-application/pull/21) at commit `09efadb` · [run 48836171764](https://github.com/Murman-Gorgadze/Building-AI-powered-application/actions/runs/48836171764) · last line: `9/10 passed · pass rate 0.90 · threshold 0.7`
+
+**Red run:** the same pull request [#21](https://github.com/Murman-Gorgadze/Building-AI-powered-application/pull/21), one commit earlier (`74145a3`) · [run 48833497160](https://github.com/Murman-Gorgadze/Building-AI-powered-application/actions/runs/48833497160).
+
+Honest note: this is not the planned red run (the prompt line changed on a throwaway pull request). It is the first live run of #21 itself, and it went red on its own, from golden FAIL lines, not from a 429 or a missing key. The planned red run did not fit: one run uses about 27 free requests of the 50 a day, and these two runs used the key's requests for 12-11. The change between red and green, as a one-line diff (`src/llm.py`, decision 0008):
 
 ```
-<- before>
-<+ after>
+-                   max_tokens: int = 400) -> dict:
++                   max_tokens: int = TOOL_TURN_MAX_TOKENS) -> dict:    # 4000
 ```
 
-The FAIL lines from that run:
+The FAIL lines from the red run:
 
 ```
-<pasted>
+FAIL  g3   factual    How many fans count as loyal for concerts as of 2026-11-20, and who has the most visits?
+        expected answered, got refused
+        did not cite rank_loyal_fans
+        did not mention 'fan-0008'
+        did not match the pattern \b(3|three)\b
+FAIL  g4   reasoning  Two tier 2 concerts, both 20,000 seats, 70% sold, 14 days out, one on 2026-12-18 and one on 2026-12-15. Which one should hold seats, and how many?
+        expected answered, got refused
+        did not match the pattern \b1,?000\b
+FAIL  g5   reasoning  For the tier 3 theatre show on 2026-10-27 (8,000 seats, 30% sold, 20 days out), does it hold seats, and does the date itself add anything?
+        did not mention 'steady'
+FAIL  g6   edge       tier1 footbal 23 oct, 50k seats, sold 0.85, 3 weeks out - hold??
+        expected answered, got refused
+        did not match the pattern \b5,?000\b
+FAIL  g7   edge       2026 წლის 6 იანვარი დატვირთული დღეა? რამდენ ქულას მატებს?
+        expected answered, got refused
+        did not cite check_day
+        did not match the pattern \b12\b
+
+5/10 passed · pass rate 0.50 · threshold 0.7
 ```
 
-The text on the merge button: `<pasted>`
+What the "refused" lines really were: the run's `golden-results` artifact shows g3, g4, g6 and g7 answered with `EMPTY_REPLY` (0007), and g8 was cut off at "I can't". The answer model thinks before it answers and ran out of its 400 tokens; the judge had the same problem earlier and was already at 4,000.
+
+The text on the merge button: `Merging is blocked` (with "Some checks were not successful · 1 failing, 1 successful checks": `ci / test (pull_request)` failing after 2m).
 
 Full proof: [`docs/gate-proof.md`](gate-proof.md).
 
