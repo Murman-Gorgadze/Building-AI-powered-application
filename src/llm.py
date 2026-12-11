@@ -16,6 +16,10 @@ from pathlib import Path
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "google/gemini-3.8-flash"
 
+# Room for one agent turn (complete_tools). Thinking models spend these tokens on reasoning before
+# they answer: at 400 the 2026-12-11 CI run got empty or cut-off replies on 5 of 10 (decision 0008).
+TOOL_TURN_MAX_TOKENS = 4000
+
 # USD per million tokens (input, output), read from openrouter.ai/api/v1/models
 # on 2026-11-18. Re-check before trusting the cost column.
 PRICES = {
@@ -75,9 +79,11 @@ def log_usage(feature: str, model_id: str, tokens_in: int, tokens_out: int,
     return line
 
 
-def chat(system: str, user: str, feature: str, max_tokens: int = 120) -> tuple[str, dict]:
-    """One chat completion. Returns (text, usage line). Raises LLMUnavailable."""
-    model_id = model()
+def chat(system: str, user: str, feature: str, max_tokens: int = 120,
+         model_id: str | None = None) -> tuple[str, dict]:
+    """One chat completion. Returns (text, usage line). Raises LLMUnavailable.
+    `model_id` overrides FANRESERVE_MODEL for this call only (the Week 9 judge uses it)."""
+    model_id = model_id or model()
     started = time.perf_counter()
     try:
         resp = client().chat.completions.create(
@@ -99,7 +105,7 @@ def chat(system: str, user: str, feature: str, max_tokens: int = 120) -> tuple[s
 
 
 def complete_tools(messages: list[dict], tools: list[dict], feature: str = "act",
-                   max_tokens: int = 400) -> dict:
+                   max_tokens: int = TOOL_TURN_MAX_TOKENS) -> dict:
     """One model turn that may ask for tools (Week 5). Same client, same usage log.
 
     Returns {"content", "tool_calls": [{"id", "name", "arguments"}], "reasoning_details"}.

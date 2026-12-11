@@ -54,5 +54,22 @@ def test_provider_error_is_logged_and_wrapped(monkeypatch, usage_log):
     assert logged["ok"] is False and logged["tokens_in"] == 0
 
 
+def test_an_agent_turn_leaves_room_for_a_thinking_model(monkeypatch, usage_log):
+    # 0008: at 400 tokens the free thinking model spent them all on reasoning and replied with nothing
+    seen = {}
+
+    def create(**kw):
+        seen.update(kw)
+        msg = SimpleNamespace(content="Hold 5,000 seats.", tool_calls=None, model_extra={})
+        return SimpleNamespace(usage=SimpleNamespace(prompt_tokens=10, completion_tokens=5),
+                               choices=[SimpleNamespace(message=msg)])
+    monkeypatch.setattr(llm, "client", lambda: SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
+    out = llm.complete_tools([{"role": "user", "content": "q"}], tools=[])
+    assert seen["max_tokens"] == llm.TOOL_TURN_MAX_TOKENS >= 4000
+    assert out["content"] == "Hold 5,000 seats."
+    assert json.loads(usage_log.read_text())["feature"] == "act"
+
+
 def test_unknown_model_costs_zero_not_crash():
     assert llm.cost_usd("someone/new-model", 1000, 1000) == 0.0

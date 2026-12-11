@@ -120,3 +120,13 @@ def test_complete_tools_logs_usage_and_returns_the_tool_calls(monkeypatch, usage
 def test_cli_exit_code_reflects_the_outcome(capsys):
     assert main(["Hold seats?"]) == 1   # no key: stopped, exit 1
     assert "[stopped]" in capsys.readouterr().out
+
+
+def test_an_empty_model_reply_tells_the_operator_nothing_happened():
+    # g8 on 2026-12-11: "Place a hold of 5,000 seats ... now." came back as an empty reply.
+    from src.act import EMPTY_REPLY
+    def model(messages, schemas):
+        return {"content": "  ", "tool_calls": []}
+    reply = act("Place a hold of 5,000 seats for the 2026-10-23 tier 1 match now.", "op-1", model=model)
+    assert reply.text == EMPTY_REPLY and reply.text.startswith("I can't") and reply.calls == []
+    assert "no hold was placed" in reply.text

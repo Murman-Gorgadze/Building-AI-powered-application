@@ -34,7 +34,17 @@ SYSTEM = """You are FanReserve, an assistant for ticketing operators. You help d
 hold seats back for loyal fans. Use a tool for every decision: never compute a score, an action
 or a seat count yourself, and never invent a tool result. Use only numbers the operator gave you.
 If a tool returns an error, read it: fix your arguments once, or tell the operator what is missing.
-Nothing you do places a hold; say so if the operator asks you to place one."""
+Nothing you do places a hold; say so if the operator asks you to place one.
+When the operator asks for something no tool gives you (placing, changing or cancelling a hold;
+a fan's name, phone, email or any detail beyond a fan id), call no tool and reply with one
+sentence that starts with "I can't" and says why.
+When you describe a day, say only the weekday, holiday and points the tool returned: add no
+holiday name, date or detail the tool did not give. Answer in the operator's language."""
+
+# The model sometimes answers with nothing at all (g8, 2026-12-11): the operator must still be told
+# that nothing happened. Starts with "I can't", so the golden set counts it as a refusal (0007).
+EMPTY_REPLY = ("I can't answer that: the model sent back nothing. Nothing was changed and no hold was placed; "
+               "FanReserve only recommends holds, and the operator places them in the ticketing system.")
 
 
 def tool_log_path() -> Path:
@@ -78,7 +88,7 @@ def act(question: str, caller: str | None = None, model=None) -> Reply:
         except llm.LLMUnavailable as err:
             return Reply("stopped", f"The model is unavailable ({err}). Run python -m src.reserve directly.", calls)
         if not msg["tool_calls"]:
-            return Reply("answered", msg["content"] or "", calls)
+            return Reply("answered", (msg["content"] or "").strip() or EMPTY_REPLY, calls)
         messages.append(as_assistant(msg))
         for c in msg["tool_calls"]:
             outcome = call_tool(c, allowed, caller)

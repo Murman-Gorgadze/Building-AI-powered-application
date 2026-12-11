@@ -51,3 +51,14 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** `pytest` (141 product tests), reading the diff.
 - **Decision:** kept, pending review by Tornike on the pull request.
 - **Cost:** one session; no paid model calls.
+
+### Entry 5 · Lab 9 golden set gate (Milestone 2, Part A)
+- **Task:** catch up Lab 9 from the "no golden set" row: ten golden questions in the 3 · 2 · 2 · 2 · 1 mix for the operator agent, `evals/judge.py`, `evals/run_golden.py`, `tests/test_judge.py`, the gate step in CI, `docs/gate-proof.md`, a first draft of `docs/audit.md`.
+- **Delegated to:** Claude Code (Opus 5.5), rung 3. Context: `W9/Lab-9/` in the course repo (README, templates, CampusPulse example), this repo. Date: 7 December 2026. I chose what the set tests (the agent), the models (free) and that the gate runs only on prompt and pipeline changes.
+- **Plan check:** the agent asked before every push, pull request and settings change.
+- **Came back wrong / found:**
+  1. <what you noticed when you read the diff or the first live run>
+  2. <...>
+- **Caught by:** <pytest, the first live run, reading the FAIL lines, ...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** <requests used on the free models; $0>
