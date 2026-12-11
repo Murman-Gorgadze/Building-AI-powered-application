@@ -1,10 +1,10 @@
 # FanReserve · Safety and Evaluation Audit (Milestone 2)
 
-**Team:** MG-TV · **Members:** Murman-Gorgadze, Tornike111 · **Repo:** https://github.com/Murman-Gorgadze/Building-AI-powered-application · **Audited at tag:** `lab9-eval-gate`, commit `<short SHA>`
+**Team:** MG-TV · **Members:** Murman-Gorgadze, Tornike111 · **Repo:** https://github.com/Murman-Gorgadze/Building-AI-powered-application · **Audited at tag:** [`lab9-eval-gate`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/tree/lab9-eval-gate), commit `7e1e4cd`
 
 What we evaluate: the operator agent (`python -m src.act`), which answers in words from the results of three tools (`check_reserve`, `check_day`, `rank_loyal_fans`). Why that and not a document Q&A: `docs/decisions/0006-golden-set-tests-the-operator-agent.md`.
 
-**Where the code is.** The golden set, the runner, the judge, the results files and the g7/g8 fixes are on branch `slice-golden-gate`, at commit [`fbabc5f`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/tree/fbabc5f). They are not on `main` yet: that branch changes `src/` and `evals/`, so its pull request runs the live gate, and on 12-11 the free model limit (50 requests a day) ran out. The links below point at that commit.
+**Where the code is.** The golden set, the runner, the judge, the results files, the g7/g8 fixes and the 4,000-token fix (decision 0008) are on `main` since pull request [#21](https://github.com/Murman-Gorgadze/Building-AI-powered-application/pull/21), merged on 12-11 after its gate run passed 9/10 (see A1). The A2 and A4 links below point at commit `fbabc5f` on `slice-golden-gate`, where those results were made; the same files are on `main`.
 
 ---
 
