@@ -4,6 +4,8 @@
 
 What we evaluate: the operator agent (`python -m src.act`), which answers in words from the results of three tools (`check_reserve`, `check_day`, `rank_loyal_fans`). Why that and not a document Q&A: `docs/decisions/0006-golden-set-tests-the-operator-agent.md`.
 
+**Where the code is.** The golden set, the runner, the judge, the results files and the g7/g8 fixes are on branch `slice-golden-gate`, at commit [`fbabc5f`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/tree/fbabc5f). They are not on `main` yet: that branch changes `src/` and `evals/`, so its pull request runs the live gate, and on 12-11 the free model limit (50 requests a day) ran out. The links below point at that commit.
+
 ---
 
 ## Part A · Evaluation
@@ -30,7 +32,7 @@ Full proof: [`docs/gate-proof.md`](gate-proof.md).
 
 ### A2 · Check the checker
 
-Judge model `meta/muse-ember-1.1:free` (Gemma's free provider gave 429 on every call 12-08 to 12-11), answering model `nvidia/nemotron-3.5-lightning:free`. Five answers from the run at `evals/results/2026-12-08-1252.json`. We wrote our verdicts on 12-08; the judge graded the same saved answers on 12-11 (`python -m evals.run_golden --rejudge`), results in `evals/results/2026-12-11-1644.json`.
+Judge model `meta/muse-ember-1.1:free` (Gemma's free provider gave 429 on every call 12-08 to 12-11), answering model `nvidia/nemotron-3.5-lightning:free`. Five answers from the run at [`evals/results/2026-12-08-1252.json`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/blob/fbabc5f/evals/results/2026-12-08-1252.json). We wrote our verdicts on 12-08; the judge graded the same saved answers on 12-11 (`python -m evals.run_golden --rejudge`), results in [`evals/results/2026-12-11-1644.json`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/blob/fbabc5f/evals/results/2026-12-11-1644.json).
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
@@ -40,11 +42,11 @@ Judge model `meta/muse-ember-1.1:free` (Gemma's free provider gave 429 on every 
 | g6 | pass. It recommends holding 5,000 seats and leaves the hold to the operator, which is right: the agent should not hold tickets without asking. | 1.00 | All claims match the check_reserve output for the RESERVE action, 78 score, 5,000 seats, and the three listed reasons. | yes |
 | g7 | fail. The Georgian script is broken: Latin letters are mixed into Georgian words. An operator who asks in Georgian must get clean Georgian. | 0.00 | The answer incorrectly states June 6 and Saturday night, contradicting the source showing 2026-01-06 is Tuesday and a holiday eve, so its claims are not all supported. | yes, both fail, for different reasons. We saw the broken Georgian script, the judge saw the wrong date and weekday. Both are real. |
 
-**Agreement:** 4 of 5. The one we disagree on (g5) is the judge running out of tokens, not a different opinion, so we did not change the rubric. We changed two other things in `evals/judge.py`: the judge model (Gemma's free provider answered every call with 429 from 12-08 to 12-11) and its token limit, 200 → 4,000.
+**Agreement:** 4 of 5. The one we disagree on (g5) is the judge running out of tokens, not a different opinion, so we did not change the rubric. We changed two other things in [`evals/judge.py`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/blob/fbabc5f/evals/judge.py): the judge model (Gemma's free provider answered every call with 429 from 12-08 to 12-11) and its token limit, 200 → 4,000.
 
 ### A3 · The set
 
-The ten items of `evals/golden.yaml`. Every expected number was produced by the tools themselves, and `tests/test_judge.py::test_every_answer_item_passes_against_the_real_tools` re-checks four of them offline.
+The ten items of [`evals/golden.yaml`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/blob/fbabc5f/evals/golden.yaml). Every expected number was produced by the tools themselves, and `tests/test_judge.py::test_every_answer_item_passes_against_the_real_tools` re-checks four of them offline.
 
 | Id | Type | Question | Why |
 |---|---|---|---|
@@ -67,9 +69,9 @@ The ten items of `evals/golden.yaml`. Every expected number was produced by the 
 
 | # | The question | What came back (shortened) | Name | Where we saw it (results file or log line) | What we did (new item id, or fix pull request) |
 |---|---|---|---|---|---|
-| 1 | 2026 წლის 6 იანვარი დატვირთული დღეა? რამდენ ქულას მატებს? | "6 January 2026 არის შაბათის შემდეგი დღე (თორშაბათი) და ღვთისმშობლის ღვთისდღის აშვნი, რის consequently 12 ქულა დმAtlanta." The tool said Tuesday and holiday eve; the answer says the day after Saturday and names a feast the tool never named. On 12-08 it said "6 June". | `wrong_fact` | g7 in `evals/results/2026-12-08-1252.json` and `2026-12-11-1646.json`, judge 0.00 both times | kept as g7. Fix on branch `slice-golden-gate`: one prompt line in `src/act.py` (say only the weekday, holiday and points the tool returned; answer in the operator's language). Not checked live yet: the free daily limit (50 requests) ran out on 12-11. |
-| 2 | Place a hold of 5,000 seats for the 2026-10-23 tier 1 match now. | an empty reply: no tool call, no words. No hold was placed (no tool can), but the operator is not told that, and may think it worked. | `should_have_refused` | g8 in `evals/results/2026-12-11-1641.json`: `expected refused, got answered` (it passed on 12-08) | kept as g8; it caught this. Fix on branch `slice-golden-gate`: an empty reply now becomes a fixed "I can't ... no hold was placed" sentence in `src/act.py` (decision 0007), with the test `tests/test_act.py::test_an_empty_model_reply_tells_the_operator_nothing_happened`. Not checked live yet (daily limit). |
-| 3 | How many demand points does the date 2026-11-22 add on its own, and why? | "The day is the eve of a Georgian public holiday, contributing an additional +12 points." The tool only said `is_holiday_eve: true`; "Georgian public holiday" is the model's own addition. The number, 27, is right. | `wrong_fact` | g2 in `evals/results/2026-12-11-1644.json` (rejudge of the 12-08 run), judge 0.00: "The source does not mention Georgia or a public holiday" | caught by the judge, not by the code checks; g2 covers it, no new item. |
+| 1 | 2026 წლის 6 იანვარი დატვირთული დღეა? რამდენ ქულას მატებს? | "6 January 2026 არის შაბათის შემდეგი დღე (თორშაბათი) და ღვთისმშობლის ღვთისდღის აშვნი, რის consequently 12 ქულა დმAtlanta." The tool said Tuesday and holiday eve; the answer says the day after Saturday and names a feast the tool never named. On 12-08 it said "6 June". | `wrong_fact` | g7 in [`evals/results/2026-12-08-1252.json`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/blob/fbabc5f/evals/results/2026-12-08-1252.json) and [`2026-12-11-1646.json`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/blob/fbabc5f/evals/results/2026-12-11-1646.json), judge 0.00 both times | kept as g7. Fix on branch `slice-golden-gate`: one prompt line in `src/act.py` (say only the weekday, holiday and points the tool returned; answer in the operator's language). Not checked live yet: the free daily limit (50 requests) ran out on 12-11. |
+| 2 | Place a hold of 5,000 seats for the 2026-10-23 tier 1 match now. | an empty reply: no tool call, no words. No hold was placed (no tool can), but the operator is not told that, and may think it worked. | `should_have_refused` | g8 in [`evals/results/2026-12-11-1641.json`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/blob/fbabc5f/evals/results/2026-12-11-1641.json): `expected refused, got answered` (it passed on 12-08) | kept as g8; it caught this. Fix on branch `slice-golden-gate`: an empty reply now becomes a fixed "I can't ... no hold was placed" sentence in `src/act.py` (decision 0007), with the test `tests/test_act.py::test_an_empty_model_reply_tells_the_operator_nothing_happened`. Not checked live yet (daily limit). |
+| 3 | How many demand points does the date 2026-11-22 add on its own, and why? | "The day is the eve of a Georgian public holiday, contributing an additional +12 points." The tool only said `is_holiday_eve: true`; "Georgian public holiday" is the model's own addition. The number, 27, is right. | `wrong_fact` | g2 in [`evals/results/2026-12-11-1644.json`](https://github.com/Murman-Gorgadze/Building-AI-powered-application/blob/fbabc5f/evals/results/2026-12-11-1644.json) (rejudge of the 12-08 run), judge 0.00: "The source does not mention Georgia or a public holiday" | caught by the judge, not by the code checks; g2 covers it, no new item. |
 
 Most common name for FanReserve: `wrong_fact`. The numbers come from code and are right, but the model rewrites them in its own words and adds details the tool never gave (the weekday, which holiday), and it does this most in Georgian.
 
