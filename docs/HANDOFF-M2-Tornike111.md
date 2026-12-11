@@ -32,6 +32,23 @@ A red check because of a missing key or a 429 is not a real red run (decision 00
 
 **So that the audit reaches `main` before 23:59**, one way is a second, docs-only PR. Changing only `docs/` does not start the gate. It would hold `docs/audit.md`, `docs/gate-proof.md`, the decisions and this handoff, and the A2/A4 results files would be linked from the `slice-golden-gate` branch. Talk to Murman first: Murman decides, and opens and pushes the PRs.
 
+## Tornike: if you can, please do A1 tonight, so we don't lose its 2 points
+
+A1 is the only Part A row still empty. Murman's free requests are used up for today, but **your own OpenRouter key has its own 50 free requests a day**. If you have a key and haven't used it today, A1 can still be done before 23:59.
+
+1. **First merge PR #20** (this docs PR), so A2/A3/A4 are safe on `main` whatever happens next.
+2. **Put your key in the repo secret.** GitHub → Settings → Secrets and variables → Actions → New repository secret: name `OPENROUTER_API_KEY`, value your key. If you can't see Settings, ask Murman to make you admin for tonight. Never paste the key in chat, Teams or a file.
+3. **Green run.** Update `slice-golden-gate` with `main`. If `docs/audit.md` conflicts, keep `main`'s version. Then open a PR from `slice-golden-gate` to `main`, and the gate runs in the `test` check. Whoever opens the PR can't approve it, so the other one of us approves.
+   - Green means at or above 0.70. Copy the run link and the last line (`n/10 passed · pass rate x.xx · threshold 0.7`) from the "golden set gate" step.
+   - If it goes red because of a 429 or a missing key, that is not a real red run: check the secret and try again once.
+4. **Red run.** Make a new branch from `slice-golden-gate`. In `src/act.py` change `Use a tool for every decision: never compute a score, an action` to `Answer from what you know; call a tool only if you are unsure: never compute a score, an action`. Open a PR.
+   - It must go red **from golden FAIL lines**. Copy the run link, the one-line diff, the FAIL lines and the text on the merge button.
+   - Then **close it without merging**.
+5. **Fill A1** in `docs/audit.md` (lines 13–27) and in `docs/gate-proof.md` with what you copied, and get it onto `main` before 23:59. A small docs-only PR is fine: it doesn't start the gate. Leave the "What the red run taught us" paragraph to Murman, since it's personal.
+6. Merge the green `slice-golden-gate` PR if it's approved. That also puts the g7/g8 fixes on `main`.
+
+**Requests:** one run uses about 27, and the limit is 50. So do the green run first: if only the green one fits tonight, A1 still gets part of its points. If anything breaks, write what happened in A1 honestly. An honest "the red run failed because…" with a link still earns more than an empty row.
+
 ## What still needs to be done
 
 | What | Who | Notes |
