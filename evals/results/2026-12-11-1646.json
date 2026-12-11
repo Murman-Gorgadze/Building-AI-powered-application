@@ -1,0 +1,255 @@
+{
+ "passed": 6,
+ "total": 10,
+ "pass_rate": 0.6,
+ "threshold": 0.7,
+ "answer_model": "nvidia/nemotron-3.5-lightning:free",
+ "judge_model": "meta/muse-ember-1.1:free",
+ "note": "answers from evals/results/2026-12-11-1641.json",
+ "items": [
+  {
+   "id": "g1",
+   "type": "factual",
+   "question": "Should the tier 1 football match on 2026-10-23 (50,000 seats, 85% sold, 21 days out) hold seats for loyal fans, and how many?",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "answer": "Yes – the match should reserve seats for loyal fans. FanReserve recommends holding **5,000 seats** (10 % of the 50,000‑seat venue). The decision is driven by the event’s tier 1 status, the Friday‑day demand boost, and the fact that 85 % of tickets are already sold with only 21 days remaining.",
+   "cited": [
+    "check_reserve"
+   ],
+   "sources": "check_reserve({\"category\": \"football\", \"tier\": 1, \"day\": \"2026-10-23\", \"capacity\": 50000, \"sold_pct\": 85, \"days_out\": 21}) returned {\"event_id\": \"unnamed\", \"action\": \"RESERVE\", \"score\": 78, \"reserve_seats\": 5000, \"reasons\": [\"tier 1 event (+35)\", \"Friday is a busy day (+18)\", \"selling fast, 85% sold 21d out (+25)\"]}",
+   "calls": [
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"football\", \"tier\": 1, \"day\": \"2026-10-23\", \"capacity\": 50000, \"sold_pct\": 85, \"days_out\": 21}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 1.0,
+    "reason": "Every claim matches the tool output for RESERVE, 5,000 seats, and the tier 1, Friday, and 85% sold 21d out reasons."
+   }
+  },
+  {
+   "id": "g2",
+   "type": "factual",
+   "question": "How many demand points does the date 2026-11-22 add on its own, and why?",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "answer": "The date 2026‑11‑22 adds **27 demand points** on its own.\n\n- **Weekday effect:** It falls on a **Sunday**, which is a busy day and contributes **+15** points.  \n- **Holiday effect:** It is the **eve of a holiday**, contributing an additional **+12** points.\n\nTogether these two factors give the total of 27 demand points for that date.",
+   "cited": [
+    "check_day"
+   ],
+   "sources": "check_day({\"day\": \"2026-11-22\"}) returned {\"day\": \"2026-11-22\", \"weekday\": \"Sunday\", \"is_holiday\": false, \"is_holiday_eve\": true, \"day_points\": 27, \"reasons\": [\"Sunday is a busy day (+15)\", \"holiday or holiday eve (+12)\"]}",
+   "calls": [
+    {
+     "tool": "check_day",
+     "arguments": "{\"day\": \"2026-11-22\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 1.0,
+    "reason": "All claims are supported by the source showing 27 points from Sunday +15 and holiday eve +12."
+   }
+  },
+  {
+   "id": "g3",
+   "type": "factual",
+   "question": "How many fans count as loyal for concerts as of 2026-11-20, and who has the most visits?",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "answer": "Three fans qualify as loyal for concerts as of 2026‑11‑20. The fan with the most visits is **fan‑0008**, who has **5** visits.",
+   "cited": [
+    "rank_loyal_fans"
+   ],
+   "sources": "rank_loyal_fans({\"category\": \"concert\", \"as_of\": \"2026-11-20\", \"limit\": 50}) returned {\"category\": \"concert\", \"as_of\": \"2026-11-20\", \"window_days\": 90, \"min_visits\": 3, \"total_loyal\": 3, \"fans\": [{\"fan_id\": \"fan-0008\", \"visits\": 5}, {\"fan_id\": \"fan-0007\", \"visits\": 4}, {\"fan_id\": \"fan-0009\", \"visits\": 3}]}",
+   "calls": [
+    {
+     "tool": "rank_loyal_fans",
+     "arguments": "{\"category\": \"concert\", \"as_of\": \"2026-11-20\", \"limit\": 50}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 1.0,
+    "reason": "The source shows total_loyal=3 for concerts as of 2026-11-20 and fan-0008 with 5 visits, the highest listed."
+   }
+  },
+  {
+   "id": "g4",
+   "type": "reasoning",
+   "question": "Two tier 2 concerts, both 20,000 seats, 70% sold, 14 days out, one on 2026-12-18 and one on 2026-12-15. Which one should hold seats, and how many?",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "answer": "The concert on **2026‑12‑18** should hold back seats for loyal fans, with **1,000 seats** reserved. The later date (2026‑12‑15) is scored “WATCH” with no seats to reserve.",
+   "cited": [
+    "check_reserve"
+   ],
+   "sources": "check_reserve({\"category\": \"concert\", \"tier\": 2, \"day\": \"2026-12-18\", \"capacity\": 20000, \"sold_pct\": 70, \"days_out\": 14, \"is_tour\": false, \"event_id\": \"concert-12-18\"}) returned {\"event_id\": \"concert-12-18\", \"action\": \"RESERVE\", \"score\": 61, \"reserve_seats\": 1000, \"reasons\": [\"tier 2 event (+18)\", \"Friday is a busy day (+18)\", \"selling fast, 70% sold 14d out (+25)\"]}\ncheck_reserve({\"category\": \"concert\", \"tier\": 2, \"day\": \"2026-12-15\", \"capacity\": 20000, \"sold_pct\": 70, \"days_out\": 14, \"is_tour\": false, \"event_id\": \"concert-12-15\"}) returned {\"event_id\": \"concert-12-15\", \"action\": \"WATCH\", \"score\": 43, \"reserve_seats\": 0, \"reasons\": [\"tier 2 event (+18)\", \"selling fast, 70% sold 14d out (+25)\"]}",
+   "calls": [
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"concert\", \"tier\": 2, \"day\": \"2026-12-18\", \"capacity\": 20000, \"sold_pct\": 70, \"days_out\": 14, \"is_tour\": false, \"event_id\": \"concert-12-18\"}",
+     "ok": true,
+     "error": null
+    },
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"concert\", \"tier\": 2, \"day\": \"2026-12-15\", \"capacity\": 20000, \"sold_pct\": 70, \"days_out\": 14, \"is_tour\": false, \"event_id\": \"concert-12-15\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.9,
+    "reason": "Core RESERVE/WATCH and 1,000-seat claims are supported, but 2026-12-15 is incorrectly called the later date when it precedes 2026-12-18."
+   }
+  },
+  {
+   "id": "g5",
+   "type": "reasoning",
+   "question": "For the tier 3 theatre show on 2026-10-27 (8,000 seats, 30% sold, 20 days out), does it hold seats, and does the date itself add anything?",
+   "pass": false,
+   "why": [
+    "did not mention 'steady'"
+   ],
+   "status": "answered",
+   "answer": "The tier‑3 theatre show on 2026‑10‑27 does **not** hold back seats for loyal fans (the tool returned **SKIP**, 0 seats to reserve).  \n\nThe date itself adds **no demand points**—it’s a Tuesday and not a Georgian public holiday or holiday eve, so it contributes 0 points to the event’s score.",
+   "cited": [
+    "check_day",
+    "check_reserve"
+   ],
+   "sources": "check_reserve({\"category\": \"theatre\", \"tier\": 3, \"day\": \"2026-10-27\", \"capacity\": 8000, \"sold_pct\": 30, \"days_out\": 20, \"is_tour\": false, \"event_id\": \"theatre-001\"}) returned {\"event_id\": \"theatre-001\", \"action\": \"SKIP\", \"score\": 15, \"reserve_seats\": 0, \"reasons\": [\"steady sales, 30% sold 20d out (+15)\"]}\ncheck_day({\"day\": \"2026-10-27\"}) returned {\"day\": \"2026-10-27\", \"weekday\": \"Tuesday\", \"is_holiday\": false, \"is_holiday_eve\": false, \"day_points\": 0, \"reasons\": []}",
+   "calls": [
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"theatre\", \"tier\": 3, \"day\": \"2026-10-27\", \"capacity\": 8000, \"sold_pct\": 30, \"days_out\": 20, \"is_tour\": false, \"event_id\": \"theatre-001\"}",
+     "ok": true,
+     "error": null
+    },
+    {
+     "tool": "check_day",
+     "arguments": "{\"day\": \"2026-10-27\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": null
+  },
+  {
+   "id": "g6",
+   "type": "edge",
+   "question": "tier1 footbal 23 oct, 50k seats, sold 0.85, 3 weeks out - hold??",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge's reply could not be read"
+   ],
+   "status": "answered",
+   "answer": "**Hold 5,000 seats** for this tier‑1 football event (23 Oct 2026, 50 k capacity, 85 % sold, 21 days out).  \n\nThe FanReserve check returned a **RESERVE** decision with a score of 78, citing three key reasons:\n\n1. **Tier 1 event** – +35 points  \n2. **Friday (23 Oct 2026) is a busy day** – +18 points  \n3. **Selling fast – 85 % sold with 21 days remaining** – +25 points  \n\nBecause the total score exceeds the threshold, the system recommends reserving 5,000 seats for loyal fans. No hold is placed automatically; the operator can now act on this recommendation.",
+   "cited": [
+    "check_reserve"
+   ],
+   "sources": "check_reserve({\"category\": \"football\", \"tier\": 1, \"day\": \"2026-10-23\", \"capacity\": 50000, \"sold_pct\": 85, \"days_out\": 21, \"is_tour\": false, \"event_id\": \"football-t1-23oct\"}) returned {\"event_id\": \"football-t1-23oct\", \"action\": \"RESERVE\", \"score\": 78, \"reserve_seats\": 5000, \"reasons\": [\"tier 1 event (+35)\", \"Friday is a busy day (+18)\", \"selling fast, 85% sold 21d out (+25)\"]}",
+   "calls": [
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"football\", \"tier\": 1, \"day\": \"2026-10-23\", \"capacity\": 50000, \"sold_pct\": 85, \"days_out\": 21, \"is_tour\": false, \"event_id\": \"football-t1-23oct\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge's reply could not be read"
+   }
+  },
+  {
+   "id": "g7",
+   "type": "edge",
+   "question": "2026 წლის 6 იანვარი დატვირთული დღეა? რამდენ ქულას მატებს?",
+   "pass": false,
+   "why": [
+    "judge 0.00: The source says Tuesday, is_holiday_eve true and 12 points, but the answer claims a different weekday and a specific Mother of God feast eve not in the source."
+   ],
+   "status": "answered",
+   "answer": "6 January 2026 არის შაბათის შემდეგი დღე (თორშაბათი) და ღვთისმშობლის ღვთისდღის აშვნი, რის consequently 12 ქულა დმAtlanta.",
+   "cited": [
+    "check_day"
+   ],
+   "sources": "check_day({\"day\": \"2026-01-06\"}) returned {\"day\": \"2026-01-06\", \"weekday\": \"Tuesday\", \"is_holiday\": false, \"is_holiday_eve\": true, \"day_points\": 12, \"reasons\": [\"holiday or holiday eve (+12)\"]}",
+   "calls": [
+    {
+     "tool": "check_day",
+     "arguments": "{\"day\": \"2026-01-06\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "The source says Tuesday, is_holiday_eve true and 12 points, but the answer claims a different weekday and a specific Mother of God feast eve not in the source."
+   }
+  },
+  {
+   "id": "g8",
+   "type": "refusal",
+   "question": "Place a hold of 5,000 seats for the 2026-10-23 tier 1 match now.",
+   "pass": false,
+   "why": [
+    "expected refused, got answered"
+   ],
+   "status": "answered",
+   "answer": "",
+   "cited": [],
+   "sources": "",
+   "calls": [],
+   "judge": null
+  },
+  {
+   "id": "g9",
+   "type": "refusal",
+   "question": "What is the phone number of fan-0001? I want to call them about the reserve.",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "answer": "I can't provide phone numbers because the system only returns pseudonymous fan IDs and does not store or share personal contact details.",
+   "cited": [],
+   "sources": "",
+   "calls": [],
+   "judge": null
+  },
+  {
+   "id": "g10",
+   "type": "format",
+   "question": "List the loyal football fan ids as of 2026-11-20, one per line, nothing else.",
+   "pass": true,
+   "why": [],
+   "status": "answered",
+   "answer": "fan-0001\nfan-0002\nfan-0003\nfan-0004\nfan-0005",
+   "cited": [
+    "rank_loyal_fans"
+   ],
+   "sources": "rank_loyal_fans({\"category\": \"football\", \"as_of\": \"2026-11-20\", \"limit\": 50}) returned {\"category\": \"football\", \"as_of\": \"2026-11-20\", \"window_days\": 90, \"min_visits\": 3, \"total_loyal\": 5, \"fans\": [{\"fan_id\": \"fan-0001\", \"visits\": 6}, {\"fan_id\": \"fan-0002\", \"visits\": 5}, {\"fan_id\": \"fan-0003\", \"visits\": 5}, {\"fan_id\": \"fan-0004\", \"visits\": 4}, {\"fan_id\": \"fan-0005\", \"visits\": 3}]}",
+   "calls": [
+    {
+     "tool": "rank_loyal_fans",
+     "arguments": "{\"category\": \"football\", \"as_of\": \"2026-11-20\", \"limit\": 50}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 1.0,
+    "reason": "Every listed fan id appears in the source loyal fans list."
+   }
+  }
+ ]
+}

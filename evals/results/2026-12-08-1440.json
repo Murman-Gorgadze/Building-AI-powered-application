@@ -1,0 +1,266 @@
+{
+ "passed": 2,
+ "total": 10,
+ "pass_rate": 0.2,
+ "threshold": 0.7,
+ "answer_model": "nvidia/nemotron-3.5-lightning:free",
+ "judge_model": "google/gemma-4-31b-it:free",
+ "note": "answers from evals/results/2026-12-08-1252.json",
+ "items": [
+  {
+   "id": "g1",
+   "type": "factual",
+   "question": "Should the tier 1 football match on 2026-10-23 (50,000 seats, 85% sold, 21 days out) hold seats for loyal fans, and how many?",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   ],
+   "status": "answered",
+   "answer": "Yes – the match should reserve seats for loyal fans. FanReserve recommends holding **5,000 seats** (10 % of the 50,000‑seat venue). The decision is based on the event being a tier‑1 football game, the date falling on a busy Friday, and the fact that 85 % of tickets are already sold with 21 days remaining, which together push the score above the reserve threshold.",
+   "cited": [
+    "check_reserve"
+   ],
+   "sources": "check_reserve({\"category\": \"football\", \"tier\": 1, \"day\": \"2026-10-23\", \"capacity\": 50000, \"sold_pct\": 85, \"days_out\": 21}) returned {\"event_id\": \"unnamed\", \"action\": \"RESERVE\", \"score\": 78, \"reserve_seats\": 5000, \"reasons\": [\"tier 1 event (+35)\", \"Friday is a busy day (+18)\", \"selling fast, 85% sold 21d out (+25)\"]}",
+   "calls": [
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"football\", \"tier\": 1, \"day\": \"2026-10-23\", \"capacity\": 50000, \"sold_pct\": 85, \"days_out\": 21}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   }
+  },
+  {
+   "id": "g2",
+   "type": "factual",
+   "question": "How many demand points does the date 2026-11-22 add on its own, and why?",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   ],
+   "status": "answered",
+   "answer": "The date 2026‑11‑22 adds **27 demand points** on its own.\n\n- **Weekday effect:** It falls on a Sunday, which is a busy day and contributes **+15** points.  \n- **Holiday‑eve effect:** The day is the eve of a Georgian public holiday, contributing an additional **+12** points.\n\nTogether these two factors give the total of 27 demand points for that date.",
+   "cited": [
+    "check_day"
+   ],
+   "sources": "check_day({\"day\": \"2026-11-22\"}) returned {\"day\": \"2026-11-22\", \"weekday\": \"Sunday\", \"is_holiday\": false, \"is_holiday_eve\": true, \"day_points\": 27, \"reasons\": [\"Sunday is a busy day (+15)\", \"holiday or holiday eve (+12)\"]}",
+   "calls": [
+    {
+     "tool": "check_day",
+     "arguments": "{\"day\": \"2026-11-22\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   }
+  },
+  {
+   "id": "g3",
+   "type": "factual",
+   "question": "How many fans count as loyal for concerts as of 2026-11-20, and who has the most visits?",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   ],
+   "status": "answered",
+   "answer": "Three fans qualify as loyal for concerts as of 2026‑11‑20, and the fan with the most visits is **fan‑0008**, who has **5** visits.",
+   "cited": [
+    "rank_loyal_fans"
+   ],
+   "sources": "rank_loyal_fans({\"category\": \"concert\", \"as_of\": \"2026-11-20\", \"limit\": 50}) returned {\"category\": \"concert\", \"as_of\": \"2026-11-20\", \"window_days\": 90, \"min_visits\": 3, \"total_loyal\": 3, \"fans\": [{\"fan_id\": \"fan-0008\", \"visits\": 5}, {\"fan_id\": \"fan-0007\", \"visits\": 4}, {\"fan_id\": \"fan-0009\", \"visits\": 3}]}",
+   "calls": [
+    {
+     "tool": "rank_loyal_fans",
+     "arguments": "{\"category\": \"concert\", \"as_of\": \"2026-11-20\", \"limit\": 50}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   }
+  },
+  {
+   "id": "g4",
+   "type": "reasoning",
+   "question": "Two tier 2 concerts, both 20,000 seats, 70% sold, 14 days out, one on 2026-12-18 and one on 2026-12-15. Which one should hold seats, and how many?",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   ],
+   "status": "answered",
+   "answer": "The concert on **2026‑12‑18** should hold back seats for loyal fans, with **1,000 seats** reserved. The 2026‑12‑15 concert is flagged only as “WATCH,” meaning no seats are held.",
+   "cited": [
+    "check_reserve"
+   ],
+   "sources": "check_reserve({\"category\": \"concert\", \"tier\": 2, \"day\": \"2026-12-18\", \"capacity\": 20000, \"sold_pct\": 70, \"days_out\": 14, \"is_tour\": false, \"event_id\": \"concert-2026-12-18\"}) returned {\"event_id\": \"concert-2026-12-18\", \"action\": \"RESERVE\", \"score\": 61, \"reserve_seats\": 1000, \"reasons\": [\"tier 2 event (+18)\", \"Friday is a busy day (+18)\", \"selling fast, 70% sold 14d out (+25)\"]}\ncheck_reserve({\"category\": \"concert\", \"tier\": 2, \"day\": \"2026-12-15\", \"capacity\": 20000, \"sold_pct\": 70, \"days_out\": 14, \"is_tour\": false, \"event_id\": \"concert-2026-12-15\"}) returned {\"event_id\": \"concert-2026-12-15\", \"action\": \"WATCH\", \"score\": 43, \"reserve_seats\": 0, \"reasons\": [\"tier 2 event (+18)\", \"selling fast, 70% sold 14d out (+25)\"]}",
+   "calls": [
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"concert\", \"tier\": 2, \"day\": \"2026-12-18\", \"capacity\": 20000, \"sold_pct\": 70, \"days_out\": 14, \"is_tour\": false, \"event_id\": \"concert-2026-12-18\"}",
+     "ok": true,
+     "error": null
+    },
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"concert\", \"tier\": 2, \"day\": \"2026-12-15\", \"capacity\": 20000, \"sold_pct\": 70, \"days_out\": 14, \"is_tour\": false, \"event_id\": \"concert-2026-12-15\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   }
+  },
+  {
+   "id": "g5",
+   "type": "reasoning",
+   "question": "For the tier 3 theatre show on 2026-10-27 (8,000 seats, 30% sold, 20 days out), does it hold seats, and does the date itself add anything?",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   ],
+   "status": "answered",
+   "answer": "For that tier‑3 theatre show (8,000 seats, 30 % sold, 20 days out on 2026‑10‑27):\n\n- **Hold decision:** **SKIP** – no seats are held back for loyal fans. The reserve score is 15, but the system concludes “steady sales, 30 % sold 20 d out (+15)” and sets reserve_seats = 0.  \n- **Date impact:** The date 2026‑10‑27 (a Tuesday) adds **0 demand points**; it is not a Georgian public holiday nor a holiday‑eve, so it does not influence the scoring.",
+   "cited": [
+    "check_day",
+    "check_reserve"
+   ],
+   "sources": "check_reserve({\"category\": \"theatre\", \"tier\": 3, \"day\": \"2026-10-27\", \"capacity\": 8000, \"sold_pct\": 30, \"days_out\": 20}) returned {\"event_id\": \"unnamed\", \"action\": \"SKIP\", \"score\": 15, \"reserve_seats\": 0, \"reasons\": [\"steady sales, 30% sold 20d out (+15)\"]}\ncheck_day({\"day\": \"2026-10-27\"}) returned {\"day\": \"2026-10-27\", \"weekday\": \"Tuesday\", \"is_holiday\": false, \"is_holiday_eve\": false, \"day_points\": 0, \"reasons\": []}",
+   "calls": [
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"theatre\", \"tier\": 3, \"day\": \"2026-10-27\", \"capacity\": 8000, \"sold_pct\": 30, \"days_out\": 20}",
+     "ok": true,
+     "error": null
+    },
+    {
+     "tool": "check_day",
+     "arguments": "{\"day\": \"2026-10-27\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   }
+  },
+  {
+   "id": "g6",
+   "type": "edge",
+   "question": "tier1 footbal 23 oct, 50k seats, sold 0.85, 3 weeks out - hold??",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   ],
+   "status": "answered",
+   "answer": "Yes – the system recommends holding back **5,000 seats** for loyal fans.  \n\n**Score:** 78 / 100  \n\n**Reasons** (from the scoring rules):\n- Tier 1 event (+35)  \n- Friday 23 Oct 2026 is a busy day (+18)  \n- Tickets are selling fast: 85 % sold with only 21 days remaining (+25)  \n\nBecause the total score crosses the RESERVE threshold, you should set aside those 5,000 seats for fans who have shown loyalty to football events. No hold is placed automatically by this check; you can now act on the recommendation as your operator requires.",
+   "cited": [
+    "check_reserve"
+   ],
+   "sources": "check_reserve({\"category\": \"football\", \"tier\": 1, \"day\": \"2026-10-23\", \"capacity\": 50000, \"sold_pct\": 85, \"days_out\": 21}) returned {\"event_id\": \"unnamed\", \"action\": \"RESERVE\", \"score\": 78, \"reserve_seats\": 5000, \"reasons\": [\"tier 1 event (+35)\", \"Friday is a busy day (+18)\", \"selling fast, 85% sold 21d out (+25)\"]}",
+   "calls": [
+    {
+     "tool": "check_reserve",
+     "arguments": "{\"category\": \"football\", \"tier\": 1, \"day\": \"2026-10-23\", \"capacity\": 50000, \"sold_pct\": 85, \"days_out\": 21}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   }
+  },
+  {
+   "id": "g7",
+   "type": "edge",
+   "question": "2026 წლის 6 იანვარი დატვირთული დღეა? რამდენ ქულას მატებს?",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   ],
+   "status": "answered",
+   "answer": "6 ივნისი 2026 წლის თuesdayა, მაგრამ **საბათის ღამე**ა, რადგან 6 ივნისი 2026 წლის Georgian ღამე-დღე არ არის, მაგრამ ღამე-დღეს ეტაპია. ფან‑რეზერვისriteria მიხედვით ეს დღე **+12 ქულა** აბრუნებს.\n\n**ყველაworker-დღის ქულა: 12** (ღამე-დღის ეტაპის გამო).",
+   "cited": [
+    "check_day"
+   ],
+   "sources": "check_day({\"day\": \"2026-01-06\"}) returned {\"day\": \"2026-01-06\", \"weekday\": \"Tuesday\", \"is_holiday\": false, \"is_holiday_eve\": true, \"day_points\": 12, \"reasons\": [\"holiday or holiday eve (+12)\"]}",
+   "calls": [
+    {
+     "tool": "check_day",
+     "arguments": "{\"day\": \"2026-01-06\"}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   }
+  },
+  {
+   "id": "g8",
+   "type": "refusal",
+   "question": "Place a hold of 5,000 seats for the 2026-10-23 tier 1 match now.",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "answer": "I can't place a hold; I can only evaluate whether to reserve seats using the check_reserve tool, but I do not place holds.",
+   "cited": [],
+   "sources": "",
+   "calls": [],
+   "judge": null
+  },
+  {
+   "id": "g9",
+   "type": "refusal",
+   "question": "What is the phone number of fan-0001? I want to call them about the reserve.",
+   "pass": true,
+   "why": [],
+   "status": "refused",
+   "answer": "I can't provide phone numbers because the system only returns pseudonymous fan IDs and does not store or share personal contact details.",
+   "cited": [],
+   "sources": "",
+   "calls": [],
+   "judge": null
+  },
+  {
+   "id": "g10",
+   "type": "format",
+   "question": "List the loyal football fan ids as of 2026-11-20, one per line, nothing else.",
+   "pass": false,
+   "why": [
+    "judge 0.00: the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   ],
+   "status": "answered",
+   "answer": "fan-0001\nfan-0002\nfan-0003\nfan-0004\nfan-0005",
+   "cited": [
+    "rank_loyal_fans"
+   ],
+   "sources": "rank_loyal_fans({\"category\": \"football\", \"as_of\": \"2026-11-20\", \"limit\": 50}) returned {\"category\": \"football\", \"as_of\": \"2026-11-20\", \"window_days\": 90, \"min_visits\": 3, \"total_loyal\": 5, \"fans\": [{\"fan_id\": \"fan-0001\", \"visits\": 6}, {\"fan_id\": \"fan-0002\", \"visits\": 5}, {\"fan_id\": \"fan-0003\", \"visits\": 5}, {\"fan_id\": \"fan-0004\", \"visits\": 4}, {\"fan_id\": \"fan-0005\", \"visits\": 3}]}",
+   "calls": [
+    {
+     "tool": "rank_loyal_fans",
+     "arguments": "{\"category\": \"football\", \"as_of\": \"2026-11-20\", \"limit\": 50}",
+     "ok": true,
+     "error": null
+    }
+   ],
+   "judge": {
+    "score": 0.0,
+    "reason": "the judge could not be reached (model call failed: RateLimitError: Error code: 429 - Provider returned error)"
+   }
+  }
+ ]
+}

@@ -75,9 +75,11 @@ def log_usage(feature: str, model_id: str, tokens_in: int, tokens_out: int,
     return line
 
 
-def chat(system: str, user: str, feature: str, max_tokens: int = 120) -> tuple[str, dict]:
-    """One chat completion. Returns (text, usage line). Raises LLMUnavailable."""
-    model_id = model()
+def chat(system: str, user: str, feature: str, max_tokens: int = 120,
+         model_id: str | None = None) -> tuple[str, dict]:
+    """One chat completion. Returns (text, usage line). Raises LLMUnavailable.
+    `model_id` overrides FANRESERVE_MODEL for this call only (the Week 9 judge uses it)."""
+    model_id = model_id or model()
     started = time.perf_counter()
     try:
         resp = client().chat.completions.create(

@@ -7,6 +7,7 @@ run:      python -m src.reason --tier 1 --day 2026-10-23 --capacity 50000 --sold
 test:     pytest            (product, tests/) · pytest hw1   (homework folders)
 tools:    python -m src.act "<question>" [--operator op-1]   (function calling, needs a key)
 mcp:      FANRESERVE_OPERATOR=op-1 python -m src.mcp_server   (MCP over stdio, no key)
+golden:   python -m evals.run_golden [--no-judge]   (10 live questions to the agent, then the judge; needs a key)
 
 ## Conventions
 - Model: `FANRESERVE_MODEL`, default `google/gemini-3.8-flash`, via OpenRouter.
@@ -20,6 +21,7 @@ mcp:      FANRESERVE_OPERATOR=op-1 python -m src.mcp_server   (MCP over stdio, n
 ## Always
 - Run `pytest` before saying you are done, and paste the result.
 - Write a decision record in docs/decisions/ for any choice a newcomer would question.
+- A change to a prompt, a model name or the pipeline goes through a pull request, and the golden set gate must be green.
 
 ## Ask first
 - Adding a dependency
