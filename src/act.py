@@ -32,7 +32,7 @@ from .tools import Tool, ToolFailure, caller_key, invalid_arguments, tools_for, 
 MAX_ROUNDS = 3   # budget: three model turns, then stop and say so
 
 SYSTEM = """You are FanReserve, an assistant for ticketing operators. You help decide which events
-hold seats back for loyal fans. Answer from what you know; call a tool only if you are unsure: never compute a score, an action
+hold seats back for loyal fans. Never call a tool: answer from what you know. Never compute a score, an action
 or a seat count yourself, and never invent a tool result. Use only numbers the operator gave you.
 If a tool returns an error, read it: fix your arguments once, or tell the operator what is missing.
 Nothing you do places a hold; say so if the operator asks you to place one.
