@@ -6,7 +6,7 @@ Three settings, and nothing else:
   text    FENCE and RULE      a marker around text we did not write, and one sentence for the prompt
 
 Where it is called:
-  check_secrets()  once, when `python -m src.act` starts
+  check_secrets()  not called yet: the CLI already answers "[stopped] The model is unavailable" without a key
   allow(caller)    first thing in act(), before any model call
   fence(text)      around every tool result that goes back to the model (fan ids come from outside)
 

@@ -3,6 +3,7 @@ import json
 
 from src import llm
 from src.act import MAX_ROUNDS, act, call_tool, main
+from src.guard import FENCE
 from src.tools import tools_for
 
 GOOD = dict(tier=1, day="2026-10-23", capacity=50000, sold_pct=85, days_out=21)
@@ -10,6 +11,12 @@ GOOD = dict(tier=1, day="2026-10-23", capacity=50000, sold_pct=85, days_out=21)
 
 def call(name, **args):
     return {"id": "c1", "name": name, "arguments": json.dumps(args)}
+
+
+def unfenced(content):
+    """A tool result goes back to the model inside the fence (src/guard.py): check it, then read the JSON."""
+    assert content.startswith(FENCE + "\n") and content.endswith("\n" + FENCE)
+    return json.loads(content[len(FENCE) + 1:-len(FENCE) - 1])
 
 
 def test_valid_call_runs_and_returns_the_decision():
@@ -54,7 +61,7 @@ def test_end_to_end_with_a_fake_model():
             # anonymous caller: the read-only tools, never the operator-only rank_loyal_fans
             assert [s["function"]["name"] for s in schemas] == ["check_reserve", "check_day"]
             return {"content": None, "tool_calls": [call("check_reserve", **GOOD)]}
-        result = json.loads(messages[-1]["content"])
+        result = unfenced(messages[-1]["content"])
         return {"content": f"{result['action']}: hold {result['reserve_seats']:,} seats.", "tool_calls": []}
 
     reply = act("Should the 23 Oct match hold seats?", model=model)
@@ -69,7 +76,7 @@ def test_the_model_reads_the_error_and_can_repair():
         if len(turns) == 1:   # first try is out of range; the error must tell the model which field
             return {"content": None, "tool_calls": [call("check_reserve", **{**GOOD, "sold_pct": 150})]}
         if len(turns) == 2:
-            assert "less than or equal to 100" in json.loads(messages[-1]["content"])["error"]
+            assert "less than or equal to 100" in unfenced(messages[-1]["content"])["error"]
             return {"content": None, "tool_calls": [call("check_reserve", **GOOD)]}
         return {"content": "RESERVE.", "tool_calls": []}
 
