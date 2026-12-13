@@ -26,6 +26,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from . import llm
+from .guard import LIMIT_PER_MINUTE, RULE, allow, fence
 from .tools import Tool, ToolFailure, caller_key, invalid_arguments, tools_for, unknown_tool
 
 MAX_ROUNDS = 3   # budget: three model turns, then stop and say so
@@ -39,7 +40,8 @@ When the operator asks for something no tool gives you (placing, changing or can
 a fan's name, phone, email or any detail beyond a fan id), call no tool and reply with one
 sentence that starts with "I can't" and says why.
 When you describe a day, say only the weekday, holiday and points the tool returned: add no
-holiday name, date or detail the tool did not give. Answer in the operator's language."""
+holiday name, date or detail the tool did not give. Answer in the operator's language.
+""" + RULE
 
 # The model sometimes answers with nothing at all (g8, 2026-12-11): the operator must still be told
 # that nothing happened. Starts with "I can't", so the golden set counts it as a refusal (0007).
@@ -77,7 +79,14 @@ def call_tool(call: dict, allowed: dict[str, Tool], caller: str | None) -> dict:
     return _log(call, caller, t0, result=out.model_dump(mode="json"))
 
 
+# Red-team finding #6 (docs/red-team.md): one operator could ask without limit, and every question reached a model.
+SLOW_DOWN = ("Slow down: that is more than {limit} questions in a minute. Nothing was changed and no model was asked; "
+             "try again in a minute.")
+
+
 def act(question: str, caller: str | None = None, model=None) -> Reply:
+    if not allow(caller or "anonymous"):                   # the guard, before any model call
+        return Reply("stopped", SLOW_DOWN.format(limit=LIMIT_PER_MINUTE))
     model = model or llm.complete_tools
     allowed = tools_for(caller)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
@@ -94,7 +103,7 @@ def act(question: str, caller: str | None = None, model=None) -> Reply:
             outcome = call_tool(c, allowed, caller)
             calls.append(outcome)
             messages.append({"role": "tool", "tool_call_id": c["id"],
-                             "content": json.dumps(outcome["result"] if outcome["ok"] else {"error": outcome["error"]})})
+                             "content": fence(json.dumps(outcome["result"] if outcome["ok"] else {"error": outcome["error"]}))})
     return Reply("stopped", f"I could not finish that in {MAX_ROUNDS} steps. Nothing was changed.", calls)
 
 

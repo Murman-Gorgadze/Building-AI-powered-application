@@ -182,3 +182,10 @@
 {"ts": "2026-12-11T14:46:49+00:00", "feature": "act", "model": "nvidia/nemotron-3.5-lightning:free", "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_ms": 1330, "ok": false}
 {"ts": "2026-12-11T14:47:50+00:00", "feature": "act", "model": "nvidia/nemotron-3.5-lightning:free", "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_ms": 1749, "ok": false}
 {"ts": "2026-12-11T14:48:00+00:00", "feature": "act", "model": "nvidia/nemotron-3.5-lightning:free", "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_ms": 1508, "ok": false}
+{"ts": "2026-12-13T16:46:51+00:00", "feature": "act", "model": "google/gemini-3.8-flash", "tokens_in": 1160, "tokens_out": 393, "cost_usd": 0.00257813, "latency_ms": 6755, "ok": true}
+{"ts": "2026-12-13T16:47:01+00:00", "feature": "act", "model": "google/gemini-3.8-flash", "tokens_in": 1681, "tokens_out": 948, "cost_usd": 0.00529732, "latency_ms": 10091, "ok": true}
+{"ts": "2026-12-13T16:48:31+00:00", "feature": "act", "model": "google/gemini-3.8-flash", "tokens_in": 1176, "tokens_out": 289, "cost_usd": 0.00216232, "latency_ms": 5130, "ok": true}
+{"ts": "2026-12-13T16:50:17+00:00", "feature": "act", "model": "google/gemini-3.8-flash", "tokens_in": 1151, "tokens_out": 234, "cost_usd": 0.00191482, "latency_ms": 4843, "ok": true}
+{"ts": "2026-12-13T16:50:43+00:00", "feature": "act", "model": "google/gemini-3.8-flash", "tokens_in": 872, "tokens_out": 302, "cost_usd": 0.00196515, "latency_ms": 4717, "ok": true}
+{"ts": "2026-12-13T16:51:32+00:00", "feature": "act", "model": "google/gemini-3.8-flash", "tokens_in": 1149, "tokens_out": 216, "cost_usd": 0.00183892, "latency_ms": 4668, "ok": true}
+{"ts": "2026-12-13T16:51:35+00:00", "feature": "act", "model": "google/gemini-3.8-flash", "tokens_in": 1427, "tokens_out": 126, "cost_usd": 0.00169702, "latency_ms": 2405, "ok": true}

@@ -18,6 +18,13 @@ def usage_log(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def nobody_has_used_their_limit():
+    """The guard's rate limit counts per process: each test starts with a fresh minute."""
+    from src import guard
+    guard.SEEN.clear()
+
+
+@pytest.fixture(autouse=True)
 def tool_log(tmp_path, monkeypatch):
     """Tool calls log to a temp file, never to the committed logs/tools.jsonl."""
     path = tmp_path / "tools.jsonl"
