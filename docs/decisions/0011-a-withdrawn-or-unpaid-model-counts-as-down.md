@@ -2,7 +2,7 @@
 
 **Date:** 23 December 2026 · **Proposed by:** Murman Gorgadze · **Agreed by:** pending review of the pull request that adds this file
 
-**Context.** The Lab 8 starter tries the next model after a timeout, a dropped connection, a 429 or a 5xx, and raises everything else as our own bug. Two failures we really have are not on that list: 404, when a free model is withdrawn (our judge, 23 December), and 402, when the key has no credit for a paid model, which `cheap` is.
+**Context.** The Lab 8 starter tries the next model after a timeout, a dropped connection, a 429 or a 5xx, and raises everything else as our own bug. Two failures are not on that list: 404, when a free model is withdrawn (it happened to our judge on 23 December), and 402, when a key has no credit for a paid model. We have not seen a 402 yet: on 23 December `cheap` answered four calls on a key that OpenRouter showed with no credit. We do not know why, so we do not rely on it.
 
 **Decision.**
 1. `temporary()` in `src/router.py` also moves on after 402 and 404. 400, 401 and 403 are still raised.

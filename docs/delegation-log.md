@@ -79,7 +79,7 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-8/` in the course repo, this repo. Date: 23 December 2026.
 - **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
 - **Came back wrong / found:**
-  1. The course starter would have stopped on the two failures we really have, 402 and 404 (`docs/decisions/0011`).
+  1. The course starter would have stopped on a withdrawn model (404, seen on 23 December) or a key without credit (402, not seen yet) (`docs/decisions/0011`).
   2. <what you noticed when you read the diff>
 - **Caught by:** `tests/test_router.py`; the router was broken on purpose in four ways and the tests failed each time; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
@@ -94,4 +94,4 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
   2. <what you noticed when you read the diff>
 - **Caught by:** `tests/test_agent.py`; the approval step was broken on purpose in five ways and the tests failed each time; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
-- **Cost:** free models only, $0.
+- **Cost:** one live planner run on `cheap`, by mistake instead of a free path: 4 calls, about $0.011 by our price table; OpenRouter showed no charge.
