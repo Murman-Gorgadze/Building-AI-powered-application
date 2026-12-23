@@ -3,35 +3,53 @@
 **Decides which upcoming events should hold seats back for loyal fans, how many, and why.**
 CS6920 capstone · Fall 2026 · MG-TV · Murman Gorgadze, Tornike Varshalomidze
 
-> Status: Week 9 (midterm period) · `decide()` and the grounded operator reason work and are tested. The tool contract, fan Q&A, ticket-photo attendance and operator agent are planned (`docs/spec.md`, Slices).
+> Status, 23 December 2026: decisions, questions in plain language, a hold planner that waits for your yes, and a page to use them. The events are made up, sign-in is a stand-in, and no ticketing system is connected.
 
 ## The problem
 Fans who go to the same kind of event every week lose out when a big event sells out. Organisers can hold a reserve for them, but every held seat is unsold revenue if the event would have sold anyway. Today that choice is made by gut feeling.
 
+## Demo
+2-minute video: `<link, YouTube Unlisted>` · backup demo video: `<link>`
+
 ## Run it
 ```
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 pytest
 python -m src.reason --tier 1 --day 2026-10-23 --capacity 50000 --sold 85 --days-out 21
 ```
-To plan holds and approve them (needs a key; events are made up):
+The page, on this machine only. The event list and its decisions work without a key:
+```
+FANRESERVE_OPERATOR=op-1 python -m src.app        # then open http://127.0.0.1:8010
+```
+Questions and the planner ask a model: export `OPENROUTER_API_KEY` in your shell first (never in a file). The default model is a paid one; add `FANRESERVE_PATH=backup` for a free one. The planner without the page:
 ```
 python -m src.agent --operator op-1 plan "Review 20 to 31 October 2026 and propose holds"
 python -m src.agent --operator op-1 confirm <ids the plan printed>
 ```
-The page: events with their decisions, the planner with its approval step, and questions with streamed answers. On this machine only:
-```
-FANRESERVE_OPERATOR=op-1 python -m src.app        # then open http://127.0.0.1:8010
-```
-The event list and its decisions work without a key or a model. See or delete what is remembered: `python -m src.memory --operator op-1 show` (or `forget`).
-
-For a model-written reason, export `OPENROUTER_API_KEY` in your shell first (never in a file). Without it, the template reason is printed.
+See or delete what is remembered: `python -m src.memory --operator op-1 show` (or `forget`).
 
 ## How it works
-`src/reserve.py` scores an event from tier, weekday, holiday, tour stop and sell-through speed, then returns RESERVE / WATCH / SKIP, the seats to hold and the reasons. No model is involved. `src/reason.py` asks a model, through `src/llm.py`, to turn those reasons into one sentence, and throws the sentence away if it contains any number the decision did not produce. Key decisions: [docs/decisions/](docs/decisions/)
+```mermaid
+flowchart LR
+  P[page or command line] --> Q[questions<br/>src/act.py]
+  P --> L[hold planner<br/>src/agent.py]
+  P -->|your yes, ids only| C[confirm<br/>no model]
+  Q --> T[tools behind contracts<br/>src/tools.py]
+  L --> T
+  T --> D[decide: fixed rules<br/>src/reserve.py]
+  C --> H[place_hold<br/>src/holds.py]
+  H --> D
+  Q <--> M[(memory, one operator<br/>src/memory.py)]
+  Q --> R[router, then plan B<br/>src/router.py]
+  L --> R
+  R --> X[llm.py, the only file<br/>that calls a model]
+```
+- **The rules decide, not a model.** `src/reserve.py` scores an event from tier, weekday, holiday, tour stop and speed of sales, and returns RESERVE, WATCH or SKIP, the seats to hold and the reasons.
+- **The model reads and explains.** It turns a question into tool calls and the results into an answer. It cannot set a score or a number of seats.
+- **A person places the hold.** The planner only has a tool that proposes. Placing runs after a yes, with no model involved.
+- **One table names every model,** `src/providers.py`. Changing the model is one setting: `FANRESERVE_PATH=backup`. The paths, measured: [docs/paths.md](docs/paths.md).
 
-Every model name is in one table, `src/providers.py`, and the rest of the code asks for a path by name. Changing the model is one setting: `FANRESERVE_PATH=backup python -m src.act "..."`. The paths, measured: [docs/paths.md](docs/paths.md).
+Why it is built this way: [docs/decisions/](docs/decisions/)
 
 ## Where each pattern lives
 | # | Pattern | Where it lives | A reader can check |
@@ -53,10 +71,16 @@ Every model name is in one table, `src/providers.py`, and the rest of the code a
 ## Does it work? (evidence)
 | What we measure | Result | Where |
 |---|---|---|
-| Unit tests | 29 passing, no key needed | `tests/`, CI |
-| HW1 golden questions | 3 / 3 pass, plus 3 extra checks | `hw1/Murman-Gorgadze/golden.md` |
-| Golden set (model features) | planned for HW2 week | `evals/` |
-| Cost per request | see log | `logs/usage.jsonl` |
+| Product tests | 240 pass, no key and no network | `tests/`, [CI](https://github.com/Murman-Gorgadze/Building-AI-powered-application/actions/workflows/ci.yml) |
+| Golden set, 11 December, on `main` | 9 of 10 in CI, threshold 0.70 | [docs/gate-proof.md](docs/gate-proof.md) |
+| Golden set, today's models | not measured yet: the free judge was withdrawn and replaced on 23 December | [decision 0013](docs/decisions/0013-a-judge-tested-on-answers-we-know.md) |
+| The gate stops a bad change | 5 of 10, merge blocked | [docs/gate-proof.md](docs/gate-proof.md) |
+| Red team | 6 attacks: 4 failed, 1 fixed with a test, 1 open (no real sign-in) | [docs/red-team.md](docs/red-team.md) |
+| Cost of a question on the default model | about $0.0035 (5 questions, 7 calls, 13 December, at the listed price) | [docs/audit.md](docs/audit.md), `logs/usage.jsonl` |
+| Time of one model call for a question | median 4.8 s on the default model (7 calls), 2.1 s on `backup` (15 calls) | `logs/usage.jsonl` |
+
+## Case study
+[docs/case-study.md](docs/case-study.md): what we built, what we delegated, what we measured, what we would change.
 
 ## Team and how we work
 Murman Gorgadze (repo and spec keeper) · Tornike Varshalomidze (eval keeper) · Team rules: [docs/TEAM-REPO.md](docs/TEAM-REPO.md) · Spec: [docs/spec.md](docs/spec.md) · Delegation log: [docs/delegation-log.md](docs/delegation-log.md) · Journals: [docs/journal/](docs/journal/) · Team contract: [TEAM-CONTRACT.md](TEAM-CONTRACT.md) · Design Review: [docs/DESIGN-REVIEW.md](docs/DESIGN-REVIEW.md)

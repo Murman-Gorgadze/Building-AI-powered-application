@@ -30,8 +30,8 @@ Decide which upcoming events should hold seats back for loyal fans, how many, an
 | Slice | What | Status |
 |---|---|---|
 | 1 · `decide()` + `rank_fans()` | rule-based score, WATCH band, fan ranking (`src/reserve.py`) | **done**, from HW1 |
-| 2 · operator reason | one grounded sentence per RESERVE, through `src/llm.py` (`src/reason.py`) | **done**, waiting for the first live log line |
-| 3 · tool contract (HW2) | `decide()` as a typed, read-only tool: tier 1..3, sold_pct 0..100, no write access; MCP server; 5 golden cases incl. one adversarial | planned, Lab 5 / HW2 |
+| 2 · operator reason | one grounded sentence per RESERVE, through `src/llm.py` (`src/reason.py`) | **done** |
+| 3 · tool contract (HW2) | `decide()` as a typed, read-only tool: tier 1..3, sold_pct 0..100, no write access; MCP server; 5 golden cases incl. one adversarial | **done**, HW2 (`src/tools.py`, `src/mcp_server.py`) |
 | 4 · fan Q&A with citations | retrieval over reserve rules, calendar and FAQ; refuse when nothing relevant is found | planned |
 | 5 · ticket-photo attendance | extract event, date, category with evidence and confidence; low confidence goes to review | planned |
 | 6 · operator agent | reviews a period's events, proposes holds, waits for a yes before any hold (`src/agent.py`) | built on made-up events; no ticketing system connected |
