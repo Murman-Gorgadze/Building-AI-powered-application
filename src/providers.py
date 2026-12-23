@@ -19,9 +19,9 @@ PROVIDERS = {
 
 PATHS = {
     "cheap": ("openrouter", "google/gemini-3.8-flash"),                 # the product default since Week 4; needs credit
-    "free": ("openrouter", "nvidia/nemotron-3.5-lightning:free"),       # the golden gate answers on this one
-    "backup": ("openrouter", "particle-ai/particle-1:free"),            # plan B: another maker, the same gateway
-    "judge": ("openrouter", "recursive/flint-v1.1:free"),               # grades; never the family that answers
+    "free": ("openrouter", "nvidia/nemotron-3.5-lightning:free"),       # answered in the golden gate until 0013
+    "backup": ("openrouter", "particle-ai/particle-1:free"),            # plan B, and what the golden gate asks (0013)
+    "judge": ("openrouter", "nvidia/nemotron-3.5-super-vl:free"),       # grades (0013); never its own maker's answers
     "judge-2": ("openrouter", "google/gemma-4-31b-it:free"),            # asked only when the judge is unreachable
     "judge-3": ("openrouter", "google/gemma-4-26b-a4b-it:free"),
 }
@@ -33,7 +33,7 @@ PRICES = {
     "google/gemini-3.8-flash": (0.825, 4.125),
     "nvidia/nemotron-3.5-lightning:free": (0.0, 0.0),
     "particle-ai/particle-1:free": (0.0, 0.0),
-    "recursive/flint-v1.1:free": (0.0, 0.0),
+    "nvidia/nemotron-3.5-super-vl:free": (0.0, 0.0),
     "google/gemma-4-31b-it:free": (0.0, 0.0),
     "google/gemma-4-26b-a4b-it:free": (0.0, 0.0),
 }
@@ -50,6 +50,11 @@ def where(path: str | None = None) -> tuple[str, str, str]:
     provider, model = PATHS[current(path)]
     url, key = PROVIDERS[provider]
     return url, os.environ.get(key, "") if key else "none", model
+
+
+def maker(path: str | None = None) -> str:
+    """Who made the model on this path: a judge never grades its own maker's answers."""
+    return PATHS[current(path)][1].split("/")[0]
 
 
 def key_name(path: str | None = None) -> str | None:

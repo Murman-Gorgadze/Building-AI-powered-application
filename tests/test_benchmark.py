@@ -31,3 +31,10 @@ def test_the_table_prices_a_question_and_keeps_each_runs_own_date(monkeypatch):
 def test_an_unknown_path_is_refused_before_any_run(capsys):
     assert benchmark.main(["chaep"]) == 2
     assert "cheap" in capsys.readouterr().err
+
+
+def test_a_regrade_changes_the_grades_and_nothing_else():
+    row = {"passed": 3, "total": 2, "judge_model": "old", "unreachable": 0, "median_s": 5.5, "measured": "2026-12-23"}
+    report = {"passed": 1, "total": 2, "judge_model": "new", "items": [an_item(), an_item(answer="The model is unavailable (429)")]}
+    out = benchmark.regrade(row, report, "the judge could not be reached", "The model is unavailable")
+    assert out == {**row, "passed": 1, "judge_model": "new", "unreachable": 1}

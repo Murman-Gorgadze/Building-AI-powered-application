@@ -28,7 +28,7 @@ from src import llm, providers
 GOLDEN = Path("evals/golden.yaml")
 RESULTS = Path("evals/results")
 
-ANSWER_PATH = "free"              # a path in src/providers.py that costs nothing; FANRESERVE_PATH overrides it
+ANSWER_PATH = "backup"            # free of charge, and not made by the judge's maker (0013); FANRESERVE_PATH overrides it
 OPERATOR = "op-golden"            # a test operator, the stand-in for sign-in: never a real person
 REFUSAL = re.compile(r"^\W*I (can't|can’t|cannot)\b", re.I)   # the refusal rule in src/act.py SYSTEM
 UNAVAILABLE = "The model is unavailable"                      # src/act.py's text when the model fails

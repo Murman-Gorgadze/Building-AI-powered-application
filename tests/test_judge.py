@@ -145,8 +145,8 @@ def test_a_golden_run_never_falls_back_to_another_model(monkeypatch):
 def a_chat(reply):
     seen = {}
 
-    def chat(system, user, feature, max_tokens=120, path=None):
-        seen.update(user=user, feature=feature, path=path)
+    def chat(system, user, feature, max_tokens=120, path=None, **kw):
+        seen.update(user=user, feature=feature, path=path, **kw)
         if isinstance(reply, Exception):
             raise reply
         return reply, {}
@@ -158,6 +158,7 @@ def test_the_judge_reads_json_inside_other_text_and_uses_its_own_model():
     chat = a_chat('Sure.\n```json\n{"score": 0.8, "reason": "all supported"}\n```')
     assert judge_module.judge("q", "src", "a", chat=chat) == (0.8, "all supported")
     assert chat.seen["path"] == judge_module.JUDGE_PATH and chat.seen["feature"] == "judge"
+    assert chat.seen["effort"] == "low" and chat.seen["json_reply"] and chat.seen["timeout"]    # 0013
 
 
 def test_no_evidence_from_the_judge_is_not_a_pass():
@@ -166,10 +167,11 @@ def test_no_evidence_from_the_judge_is_not_a_pass():
     assert judge_module.judge("q", "s", "a", chat=a_chat('{"score": 7, "reason": "x"}'))[0] == 1.0   # clamped
 
 
-def test_a_busy_judge_model_hands_over_to_the_fallback_and_says_so():
+def test_a_busy_judge_model_hands_over_to_the_fallback_and_says_so(monkeypatch):
+    monkeypatch.setenv("FANRESERVE_PATH", "backup")       # the gate's path: every judge may grade it
     seen = []
 
-    def chat(system, prompt, feature, max_tokens, path):
+    def chat(system, prompt, feature, max_tokens, path, **kw):
         seen.append(path)
         if path == judge_module.JUDGE_PATH:
             raise llm.LLMUnavailable("429 Provider returned error")
@@ -179,11 +181,16 @@ def test_a_busy_judge_model_hands_over_to_the_fallback_and_says_so():
     assert points == 0.9 and reason == f"supported [judged by {judge_module.FALLBACKS[0]}]"
 
 
-def test_the_judge_and_the_answers_come_from_different_families():
+def test_a_judge_never_grades_its_own_makers_answers(monkeypatch):
     from evals.run_golden import ANSWER_PATH
-    from src.providers import where
-    for path in (judge_module.JUDGE_PATH, *judge_module.FALLBACKS):
-        assert where(ANSWER_PATH)[2].split("/")[0] != where(path)[2].split("/")[0]
+    from src.providers import maker
+    assert judge_module.judges(ANSWER_PATH)[0] == judge_module.JUDGE_PATH     # the gate has its first judge
+    for path in ("cheap", "free", "backup"):
+        assert judge_module.judges(path) and maker(path) not in map(maker, judge_module.judges(path))
+    chat = a_chat('{"score": 1.0, "reason": "ok"}')
+    monkeypatch.setenv("FANRESERVE_PATH", "free")
+    judge_module.judge("q", "s", "a", chat=chat)
+    assert chat.seen["path"] == "judge-2"
 
 
 # ---------------------------------------------------------------- the set itself

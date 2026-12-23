@@ -2,6 +2,8 @@
 
     python -m evals.benchmark backup          run the golden set on one path, live, then rebuild the table
     python -m evals.benchmark free backup     several paths, one after the other
+    python -m evals.benchmark --regrade backup evals/results/<file>.json
+                                              new grades from run_golden --rejudge; wait and tokens stay
     python -m evals.benchmark                 only rebuild docs/paths.md from the saved runs: no model calls
 
 From Lab-11/templates/benchmark_starter.py, with two changes. One golden run takes about 27 of the
@@ -37,15 +39,26 @@ def usage_lines() -> list[dict]:
     return [json.loads(x) for x in log_path().read_text(encoding="utf-8").splitlines()] if log_path().exists() else []
 
 
+def unreachable(items: list[dict], judge_down: str, unavailable: str) -> int:
+    return sum(r["answer"].startswith(unavailable) or bool(r["judge"] and r["judge"]["reason"].startswith(judge_down))
+               for r in items)
+
+
+def regrade(row: dict, report: dict, judge_down: str, unavailable: str) -> dict:
+    """The same answers, graded again by another judge: only the grades change."""
+    if report["total"] != row["total"]:
+        raise SystemExit("that file has another number of questions; it is not this run graded again")
+    return {**row, "passed": report["passed"], "judge_model": report["judge_model"],
+            "unreachable": unreachable(report["items"], judge_down, unavailable)}
+
+
 def summary(report: dict, waits: list[float], lines: list[dict], judge_down: str, unavailable: str) -> dict:
     """What one run says about a path. A question nobody could answer or grade is counted apart:
     it says the supplier was busy, not that the model was wrong."""
     act = [x for x in lines if x["feature"] == "act" and x["ok"]]
-    unreachable = sum(r["answer"].startswith(unavailable) or bool(r["judge"] and r["judge"]["reason"].startswith(judge_down))
-                      for r in report["items"])
     n = report["total"]
     return {"model": report["answer_model"], "judge_model": report["judge_model"], "passed": report["passed"],
-            "total": n, "unreachable": unreachable, "median_s": round(statistics.median(waits), 1),
+            "total": n, "unreachable": unreachable(report["items"], judge_down, unavailable), "median_s": round(statistics.median(waits), 1),
             "tokens_in": round(sum(x["tokens_in"] for x in act) / n),
             "tokens_out": round(sum(x["tokens_out"] for x in act) / n), "measured": date.today().isoformat()}
 
@@ -106,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="The golden set on each path, as one dated table.")
     ap.add_argument("paths", nargs="*", help=f"path names from src/providers.py: {', '.join(PATHS)}")
     ap.add_argument("--one", help=argparse.SUPPRESS)          # used by measure(), in the child process
+    ap.add_argument("--regrade", nargs=2, metavar=("PATH", "RESULTS_JSON"))
     args = ap.parse_args(argv)
     if args.one:
         one_path(args.one)
@@ -114,6 +128,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Name paths from src/providers.py: {', '.join(PATHS)}", file=sys.stderr)
         return 2
     results = json.loads(SAVED.read_text(encoding="utf-8")) if SAVED.exists() else {}
+    if args.regrade:
+        from evals.run_golden import JUDGE_DOWN, UNAVAILABLE
+        path, file = args.regrade
+        results[path] = regrade(results[path], json.loads(Path(file).read_text(encoding="utf-8")), JUDGE_DOWN, UNAVAILABLE)
+        SAVED.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
     failed = []
     for path in args.paths:
         print(f"running the golden set on {path} ...", file=sys.stderr)

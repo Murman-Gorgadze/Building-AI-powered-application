@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -81,20 +82,47 @@ def log_usage(feature: str, path_name: str, model_id: str, tokens_in: int, token
     return line
 
 
+def _within(seconds: float | None, call):
+    """call(), or TimeoutError after `seconds` of waiting. The SDK's own timeout is not enough: the
+    gateway keeps a slow connection alive, and on 2026-12-23 a call ran 202 s under a 20 s timeout.
+    The abandoned call finishes in a daemon thread; nobody reads its answer."""
+    if not seconds:
+        return call()
+    box: dict = {}
+
+    def work():
+        try:
+            box["value"] = call()
+        except Exception as err:
+            box["error"] = err
+    thread = threading.Thread(target=work, daemon=True)
+    thread.start()
+    thread.join(seconds)
+    if thread.is_alive():
+        raise TimeoutError(f"no answer in {seconds} s")
+    if "error" in box:
+        raise box["error"]
+    return box["value"]
+
+
 def chat(system: str, user: str, feature: str, max_tokens: int = 120,
-         path: str | None = None) -> tuple[str, dict]:
+         path: str | None = None, timeout: float | None = None, json_reply: bool = False,
+         effort: str | None = None) -> tuple[str, dict]:
     """One chat completion. Returns (text, usage line). Raises LLMUnavailable.
     `path` is a name from src/providers.py, for this call only (the judge uses it)."""
     path, model_id = _resolve(path)
     started = time.perf_counter()
     try:
-        resp = client(path).chat.completions.create(
+        api = client(path)
+        resp = _within(timeout, lambda: api.chat.completions.create(
             model=model_id,
             temperature=0,
             max_tokens=max_tokens,
             messages=[{"role": "system", "content": system},
                       {"role": "user", "content": user}],
-        )
+            **({"response_format": {"type": "json_object"}} if json_reply else {}),
+            **({"extra_body": {"reasoning": {"effort": effort}}} if effort else {}),     # how long it may think
+        ))
     except LLMUnavailable:
         raise
     except Exception as err:  # network, 401, 429, 5xx: log the failed call, then let the caller fall back
@@ -132,10 +160,10 @@ def complete_tools(messages: list[dict], tools: list[dict], feature: str = "act"
         api = client(path)
         if timeout:
             api = api.with_options(timeout=timeout, max_retries=0)
-        resp = api.chat.completions.create(
+        resp = _within(timeout, lambda: api.chat.completions.create(
             model=model_id, temperature=0, max_tokens=max_tokens, messages=_for_path(messages, path),
             **({"tools": tools, "tool_choice": "auto"} if tools else {}),
-        )
+        ))
     except LLMUnavailable:
         raise
     except Exception as err:

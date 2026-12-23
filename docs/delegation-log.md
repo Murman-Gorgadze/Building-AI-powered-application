@@ -95,3 +95,14 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** `tests/test_agent.py`; the approval step was broken on purpose in five ways and the tests failed each time; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
 - **Cost:** one live planner run on `cheap`, by mistake instead of a free path: 4 calls, about $0.011 by our price table; OpenRouter showed no charge.
+
+### Entry 9 · A judge that can be trusted
+- **Task:** replace the judge picked earlier the same day, and grade the saved answers again.
+- **Delegated to:** Claude Code (Opus 5.6). Date: 23 December 2026. I chose to stay on free models.
+- **Came back wrong / found:**
+  1. The agent had picked the first judge after two easy answers. The new one was tested on right and wrong answers whose verdict was known (`docs/decisions/0013`).
+  2. The 15 second limit in the new router would not have worked: the SDK's timeout does not stop a connection that is kept open. Fixed, with a test.
+  3. <what you noticed when you read the diff>
+- **Caught by:** reading the answers behind a 3/10 score; the latency column of `logs/usage.jsonl`; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** free models only.

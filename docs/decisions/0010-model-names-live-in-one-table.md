@@ -1,6 +1,6 @@
 # 0010 · Model names live in one table, and the judge moves to Flint
 
-**Date:** 23 December 2026 · **Proposed by:** Murman Gorgadze · **Agreed by:** pending review of the pull request that adds this file
+**Point 3 replaced by 0013 the same day.** · **Date:** 23 December 2026 · **Proposed by:** Murman Gorgadze · **Agreed by:** pending review of the pull request that adds this file
 
 **Context.** Three files named a model: `src/llm.py`, `evals/judge.py` and `evals/run_golden.py`. The judge had already changed once because its free model stopped answering (0006). On 23 December it happened again: `meta/muse-ember-1.1:free` answers 404, "This model is unavailable for free". The gate would have fallen back to the Gemma models, which refused every call with 429 for days in December; `google/gemma-4-31b-it:free` still did on 23 December.
 

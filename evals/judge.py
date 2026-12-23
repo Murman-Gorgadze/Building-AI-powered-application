@@ -10,14 +10,14 @@ from __future__ import annotations
 import json
 import re
 
-from src import llm
+from src import llm, providers
 
 JUDGE_PATH = "judge"                           # path names from src/providers.py; the model names live there
-# Asked only when the one before could not be reached. Never the family that answers in the gate.
-# The judge has changed twice because a free model went away (429 from 12-08 to 12-11, then 404 on
-# 12-23): why each one was chosen is in docs/decisions/0006 and 0010.
+# Asked only when the one before could not be reached. Why this judge: docs/decisions/0013.
 FALLBACKS = ("judge-2", "judge-3")
 MAX_TOKENS = 4000   # the judges think before they answer: at 200 a reply was empty, at 1500 4 of 10 were cut off
+EFFORT = "low"      # without it a long answer (g4) used all 4000 tokens on thinking and got no score (0013)
+TIMEOUT_S = 120     # good replies took 5 to 39 s; a judge that thinks for three minutes is not coming back with a score
 THRESHOLD = 0.70                               # the course standard; raise it later, never lower it
 
 SYSTEM = "You are a strict grader. Reply with JSON only."
@@ -31,11 +31,17 @@ Is every claim in the answer supported by the sources? Score from 0 to 1.
 Reply with JSON only, like {{"score": 0.0, "reason": "one sentence"}}"""
 
 
+def judges(answered_by: str | None = None) -> list[str]:
+    """The judges that may grade this path's answers: never one from the same maker."""
+    return [p for p in (JUDGE_PATH, *FALLBACKS) if providers.maker(p) != providers.maker(answered_by)]
+
+
 def judge(question: str, sources: str, answer: str, chat=llm.chat) -> tuple[float, str]:
     prompt = RUBRIC.format(question=question, sources=sources or "(none)", answer=answer)
-    for path in (JUDGE_PATH, *FALLBACKS):
+    for path in judges():
         try:
-            reply, _ = chat(SYSTEM, prompt, feature="judge", max_tokens=MAX_TOKENS, path=path)
+            reply, _ = chat(SYSTEM, prompt, feature="judge", max_tokens=MAX_TOKENS, path=path,
+                            timeout=TIMEOUT_S, json_reply=True, effort=EFFORT)
             break
         except llm.LLMUnavailable as err:
             failed = err

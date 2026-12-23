@@ -82,3 +82,27 @@ def test_a_path_that_is_not_in_the_table_is_named_with_the_choices(monkeypatch):
     monkeypatch.setenv("FANRESERVE_PATH", "chaep")
     with pytest.raises(llm.LLMUnavailable, match="no path named 'chaep'.*cheap"):
         llm.chat("s", "u", feature="t")
+
+
+def test_a_connection_that_stays_open_is_still_too_slow(monkeypatch, usage_log):
+    # 2026-12-23: a judge call ran 202 s under the SDK's 20 s timeout
+    import threading
+    release = threading.Event()
+    slow = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **kw: release.wait(5))))
+    slow.with_options = lambda **kw: slow
+    monkeypatch.setattr(llm, "client", lambda path=None: slow)
+    for call in (lambda: llm.chat("s", "u", feature="t", timeout=0.05), lambda: llm.complete_tools([], [], timeout=0.05)):
+        with pytest.raises(llm.LLMUnavailable, match="no answer in 0.05 s") as failed:
+            call()
+        assert failed.value.kind == "TimeoutError"          # so src/router.py asks the next model
+    release.set()
+    assert [json.loads(x)["ok"] for x in usage_log.read_text().splitlines()] == [False, False]
+
+
+def test_the_judges_settings_reach_the_request_and_others_do_not_get_them(monkeypatch):
+    monkeypatch.setattr(llm, "client", lambda path=None: fake_client())
+    llm.chat("s", "u", feature="judge", json_reply=True, effort="low")
+    assert fake_client.last_call["response_format"] == {"type": "json_object"}
+    assert fake_client.last_call["extra_body"] == {"reasoning": {"effort": "low"}}
+    llm.chat("s", "u", feature="t")
+    assert not {"response_format", "extra_body"} & set(fake_client.last_call)
