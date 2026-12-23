@@ -172,3 +172,7 @@ Offered only inside `src/agent.py`, never by `src/act.py` or the MCP server.
 | `list_events` | reads `data/events.json` | the loop, for a signed-in operator | `from_day`, `to_day` | write anything |
 | `propose_hold` | nothing written; the loop parks the result | the loop, for a signed-in operator | `event_id` | accept a seat count, or say the hold is placed |
 | `place_hold` | adds a line to `data/holds.jsonl` | no model; only `confirm()` after a yes | `event_id`, `seats` as shown | run twice for one event, or place a number the operator was not shown |
+
+## `watch_event` (`src/memory.py`)
+
+Offered only inside a conversation of a signed-in operator. Writes one row: this operator watches this event, for 365 days. The only argument is `event_id`, which must be in the event list, so no text can be planted. Asking twice keeps one row and starts the year again. Undo: `forget`.

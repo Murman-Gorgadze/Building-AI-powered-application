@@ -20,6 +20,8 @@ To plan holds and approve them (needs a key; events are made up):
 python -m src.agent --operator op-1 plan "Review 20 to 31 October 2026 and propose holds"
 python -m src.agent --operator op-1 confirm <ids the plan printed>
 ```
+For answers that stream and a conversation that remembers, on this machine only: `FANRESERVE_OPERATOR=op-1 python -m src.app`. See or delete what is remembered: `python -m src.memory --operator op-1 show` (or `forget`).
+
 For a model-written reason, export `OPENROUTER_API_KEY` in your shell first (never in a file). Without it, the template reason is printed.
 
 ## How it works
@@ -35,14 +37,14 @@ Every model name is in one table, `src/providers.py`, and the rest of the code a
 | 3 | Uncertainty-Aware UX | the WATCH band in `src/reserve.py` | a score of 40 to 59 holds no seats · `tests/test_reserve.py` |
 | 4 | Grounded Generation | `is_grounded()` in `src/reason.py` | a sentence with an invented number is thrown away · `tests/test_reason.py` |
 | 5 | Tool Contract | `src/contracts.py`, `src/tools.py`, `src/mcp_server.py` | a bad argument is refused at both doors · `tests/test_mcp.py`, `evals/tools/` |
-| 6 | Session State | not yet | |
+| 6 | Session State | `src/memory.py`, [docs/state-contract.md](docs/state-contract.md) | delete really removes it · `tests/test_memory.py` |
 | 7 | Supervised Autonomy Loop | `src/agent.py`, `src/holds.py` | no hold is placed without a yes · `tests/test_agent.py`, [docs/agent-contract.md](docs/agent-contract.md) |
 | 8 | Fallback Chain | `src/router.py`, `chain()` | the second model answers when the first is down · `tests/test_router.py`, [docs/fallback-plan.md](docs/fallback-plan.md) |
 | 9 | Golden Set Gate | `evals/golden.yaml`, `evals/judge.py`, `.github/workflows/ci.yml` | the red run that blocked a merge: [docs/gate-proof.md](docs/gate-proof.md) |
 | 10 | Least-Privilege Deployment | `src/guard.py`: `allow()`, `fence()`, `RULE` | `tests/test_guard.py`, `tests/test_finding.py`, [docs/red-team.md](docs/red-team.md) |
 | 11 | Portable Core | `src/providers.py`, `src/llm.py` | `tests/test_seam.py`, [docs/paths.md](docs/paths.md) |
 
-**Not yet:** 1 row (6).
+**Not yet:** none.
 
 ## Does it work? (evidence)
 | What we measure | Result | Where |

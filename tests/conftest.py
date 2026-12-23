@@ -20,9 +20,10 @@ def usage_log(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_real_holds(tmp_path, monkeypatch):
-    """Holds and parked plans go to a temp folder, never to data/."""
+    """Holds and parked plans go to a temp folder, never to data/. The same for what we remember."""
     monkeypatch.setenv("FANRESERVE_HOLDS", str(tmp_path / "holds.jsonl"))
     monkeypatch.setenv("FANRESERVE_PLANS", str(tmp_path / "plans"))
+    monkeypatch.setenv("FANRESERVE_MEMORY", str(tmp_path / "memory.db"))
 
 
 @pytest.fixture(autouse=True)

@@ -48,25 +48,37 @@ def temporary(error: Exception) -> bool:
             or getattr(error, "status_code", None) in (402, 404, 408, 429, 500, 502, 503, 504))
 
 
-def one_call(messages: list[dict], tools: list[dict], timeout: float, model: str, job: str) -> dict:
-    return llm.complete_tools(messages, tools, feature=JOBS[job], path=model, timeout=timeout)
+def one_call(messages: list[dict], tools: list[dict], timeout: float, model: str, job: str, on_text=None) -> dict:
+    return llm.complete_tools(messages, tools, feature=JOBS[job], path=model, timeout=timeout, on_text=on_text)
 
 
-def complete(messages: list[dict], tools: list[dict] | None = None, job: str = "act", call=one_call) -> dict:
+def complete(messages: list[dict], tools: list[dict] | None = None, job: str = "act", call=one_call,
+             on_text=None) -> dict:
+    """`on_text` streams the answer. Once the reader has seen a piece, the chain stops if that model fails:
+    a second model would start another answer in the middle of the first."""
     links = chain(job)
     key = hashlib.sha256(json.dumps([job, links[0], messages], sort_keys=True).encode()).hexdigest()
     saved = CACHE.get(key)
     if saved and not tools and time.time() - saved[0] < CACHE_TTL_S:
         return note(job, "cache", saved[1], saved_usd=cost(saved[1]))
+    shown = False
+
+    def show(piece):
+        nonlocal shown
+        shown = True
+        on_text(piece)
+    streaming = {"on_text": show} if on_text else {}
     for place, path in enumerate(links, start=1):
         started = time.perf_counter()
         try:
-            answer = call(messages, tools or [], timeout=TIMEOUT_S, model=path, job=job)
+            answer = call(messages, tools or [], timeout=TIMEOUT_S, model=path, job=job, **streaming)
         except Exception as error:
             if not temporary(error):
                 raise
             note(job, "failed", path=path, place=place, why=getattr(error, "kind", type(error).__name__),
                  status=getattr(error, "status_code", None))
+            if shown:
+                break
             continue
         if not tools and answer["content"]:                               # an empty reply is not worth keeping
             CACHE[key] = (time.time(), answer)

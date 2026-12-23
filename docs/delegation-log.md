@@ -106,3 +106,14 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** reading the answers behind a 3/10 score; the latency column of `logs/usage.jsonl`; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
 - **Cost:** free models only.
+
+### Entry 10 · Lab 6 Session State
+- **Task:** streamed answers, a memory with scope, lifetime and deletion, and local web endpoints.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-6/` in the course repo, my HW2 journal for Week 6 (what FanReserve should remember). Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. The audit's sentence "the operator's question is not stored anywhere" is no longer true inside a conversation; written down in `docs/state-contract.md`.
+  2. <what you noticed when you read the diff>
+- **Caught by:** `tests/test_memory.py` and `tests/test_stream.py`; the code was broken on purpose in six ways and the tests failed each time; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** no paid calls. Streaming has not been tried with a real model yet: the free requests of the day were used up.

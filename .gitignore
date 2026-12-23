@@ -9,3 +9,4 @@ logs/tools.jsonl
 logs/router.jsonl
 data/holds.jsonl
 data/plans/
+data/memory.db*

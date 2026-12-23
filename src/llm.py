@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import threading
 import time
 from datetime import datetime, timezone
@@ -63,7 +64,7 @@ def cost_usd(model_id: str, tokens_in: int, tokens_out: int) -> float:
 
 
 def log_usage(feature: str, path_name: str, model_id: str, tokens_in: int, tokens_out: int,
-              latency_ms: int, ok: bool = True) -> dict:
+              latency_ms: int, ok: bool = True, ttft_ms: int | None = None) -> dict:
     line = {
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "feature": feature,
@@ -74,6 +75,7 @@ def log_usage(feature: str, path_name: str, model_id: str, tokens_in: int, token
         "cost_usd": cost_usd(model_id, tokens_in, tokens_out),
         "latency_ms": latency_ms,
         "ok": ok,
+        **({"ttft_ms": ttft_ms} if ttft_ms is not None else {}),     # streamed: time to the first text
     }
     path = log_path()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -147,10 +149,11 @@ def _for_path(messages: list[dict], path: str) -> list[dict]:
 
 def complete_tools(messages: list[dict], tools: list[dict], feature: str = "act",
                    max_tokens: int = TOOL_TURN_MAX_TOKENS, path: str | None = None,
-                   timeout: float | None = None) -> dict:
+                   timeout: float | None = None, on_text=None) -> dict:
     """One model turn that may ask for tools (Week 5). Same client, same usage log.
 
     Returns {"content", "tool_calls": [{"id", "name", "arguments"}], "reasoning_details", "path", "usage"}.
+    With `on_text` the answer is streamed: on_text(piece) for each piece of text, the same dict at the end.
     With a `timeout` the SDK's own silent retries are off: the router owns what happens next.
     The model only ASKS for a tool; src/act.py decides whether anything runs. Raises LLMUnavailable.
     """
@@ -160,21 +163,85 @@ def complete_tools(messages: list[dict], tools: list[dict], feature: str = "act"
         api = client(path)
         if timeout:
             api = api.with_options(timeout=timeout, max_retries=0)
-        resp = _within(timeout, lambda: api.chat.completions.create(
-            model=model_id, temperature=0, max_tokens=max_tokens, messages=_for_path(messages, path),
-            **({"tools": tools, "tool_choice": "auto"} if tools else {}),
-        ))
+        request = dict(model=model_id, temperature=0, max_tokens=max_tokens, messages=_for_path(messages, path),
+                       **({"tools": tools, "tool_choice": "auto"} if tools else {}))
+        if on_text:
+            reply, u, ttft_ms = _streamed(api, request, on_text, timeout, started)
+        else:
+            resp = _within(timeout, lambda: api.chat.completions.create(**request))
+            reply, u, ttft_ms = _whole(resp.choices[0].message), resp.usage, None
     except LLMUnavailable:
         raise
     except Exception as err:
         log_usage(feature, path, model_id, 0, 0, round((time.perf_counter() - started) * 1000), ok=False)
         raise LLMUnavailable(f"model call failed: {type(err).__name__}: {err}", err) from err
-    u = resp.usage
-    usage = log_usage(feature, path, model_id, u.prompt_tokens or 0, u.completion_tokens or 0,
-              round((time.perf_counter() - started) * 1000))
-    m = resp.choices[0].message
+    usage = log_usage(feature, path, model_id, getattr(u, "prompt_tokens", 0) or 0, getattr(u, "completion_tokens", 0) or 0,
+                      round((time.perf_counter() - started) * 1000), ttft_ms=ttft_ms)
+    return {**reply, "path": path, "usage": usage}
+
+
+def _whole(m) -> dict:
     calls = [{"id": c.id, "name": c.function.name, "arguments": c.function.arguments or "{}"}
              for c in (m.tool_calls or [])]
     extra = getattr(m, "model_extra", None) or {}
-    return {"content": m.content, "tool_calls": calls, "reasoning_details": extra.get("reasoning_details"),
-            "path": path, "usage": usage}
+    return {"content": m.content, "tool_calls": calls, "reasoning_details": extra.get("reasoning_details")}
+
+
+def _chunks(api, request: dict, timeout: float | None):
+    """The stream's chunks. No chunk for `timeout` seconds is a TimeoutError, by our own clock (see _within)."""
+    box: queue.Queue = queue.Queue()
+
+    def work():
+        try:
+            for chunk in api.chat.completions.create(**request, stream=True, stream_options={"include_usage": True}):
+                box.put(("chunk", chunk))
+            box.put(("end", None))
+        except Exception as err:
+            box.put(("error", err))
+    threading.Thread(target=work, daemon=True).start()
+    while True:
+        try:
+            kind, value = box.get(timeout=timeout)
+        except queue.Empty:
+            raise TimeoutError(f"no answer in {timeout} s") from None
+        if kind == "error":
+            raise value
+        if kind == "end":
+            return
+        yield value
+
+
+def _streamed(api, request: dict, on_text, timeout: float | None, started: float) -> tuple[dict, object, int | None]:
+    """Text goes out piece by piece. Tool calls arrive in fragments and are put together by index; usage
+    comes in the last chunk, so the caller logs after this returns."""
+    text, calls, reasoning, usage, ttft_ms = [], {}, [], None, None
+    for chunk in _chunks(api, request, timeout):
+        usage = getattr(chunk, "usage", None) or usage
+        if not chunk.choices:
+            continue
+        delta = chunk.choices[0].delta
+        for part in (getattr(delta, "model_extra", None) or {}).get("reasoning_details") or []:
+            _join(reasoning, part)
+        for c in delta.tool_calls or []:
+            call = calls.setdefault(c.index, {"id": None, "name": "", "arguments": ""})
+            call["id"] = c.id or call["id"]
+            call["name"] += c.function.name or ""
+            call["arguments"] += c.function.arguments or ""
+        if delta.content:
+            if ttft_ms is None:
+                ttft_ms = round((time.perf_counter() - started) * 1000)
+            text.append(delta.content)
+            on_text(delta.content)
+    return ({"content": "".join(text) or None, "tool_calls": [{**c, "arguments": c["arguments"] or "{}"} for _, c in sorted(calls.items())],
+             "reasoning_details": reasoning or None}, usage, ttft_ms)
+
+
+def _join(parts: list[dict], part: dict) -> None:
+    """Reasoning text comes in fragments of one entry; the next request needs the entry whole."""
+    last = parts[-1] if parts else None
+    if last and last.get("type") == part.get("type") and last.get("index") == part.get("index"):
+        for name in ("text", "summary"):
+            if isinstance(part.get(name), str) and isinstance(last.get(name), str):
+                parts[-1] = {**last, **{k: v for k, v in part.items() if v is not None}, name: last[name] + part[name]}
+                return
+    parts.append(part)
