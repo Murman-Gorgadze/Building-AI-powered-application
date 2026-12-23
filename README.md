@@ -20,7 +20,11 @@ To plan holds and approve them (needs a key; events are made up):
 python -m src.agent --operator op-1 plan "Review 20 to 31 October 2026 and propose holds"
 python -m src.agent --operator op-1 confirm <ids the plan printed>
 ```
-For answers that stream and a conversation that remembers, on this machine only: `FANRESERVE_OPERATOR=op-1 python -m src.app`. See or delete what is remembered: `python -m src.memory --operator op-1 show` (or `forget`).
+The page: events with their decisions, the planner with its approval step, and questions with streamed answers. On this machine only:
+```
+FANRESERVE_OPERATOR=op-1 python -m src.app        # then open http://127.0.0.1:8010
+```
+The event list and its decisions work without a key or a model. See or delete what is remembered: `python -m src.memory --operator op-1 show` (or `forget`).
 
 For a model-written reason, export `OPENROUTER_API_KEY` in your shell first (never in a file). Without it, the template reason is printed.
 

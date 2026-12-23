@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FanReserve</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>FanReserve</h1>
+  <p>Which events should hold seats for loyal fans, how many, and why.</p>
+  <p id="who" class="quiet"></p>
+</header>
+<main>
+  <section aria-labelledby="events-h">
+    <h2 id="events-h">Events</h2>
+    <p class="quiet" id="asof"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Event</th><th>Date</th><th class="n">Sold</th><th>Decision</th><th class="n">Seats to hold</th><th>Hold</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table></div>
+    <p class="quiet">These decisions come from fixed rules. No AI model is involved.</p>
+
+    <h2>Plan holds</h2>
+    <form id="plan-form">
+      <label for="goal">What should the planner review?</label>
+      <div class="row"><input id="goal" value="Review 20 to 31 October 2026 and propose holds" maxlength="500" required>
+      <button>Make a plan</button></div>
+    </form>
+    <div id="plan" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="ask-h">
+    <h2 id="ask-h">Ask</h2>
+    <div id="chat" aria-live="polite"><p class="quiet">Ask about an event or a date, in any language. Follow-up questions work.</p></div>
+    <form id="ask-form">
+      <label for="question">Your question</label>
+      <div class="row"><input id="question" placeholder="How busy is 23 October 2026?" maxlength="1000" required autocomplete="off">
+      <button>Ask</button></div>
+    </form>
+
+    <h2>What FanReserve remembers about you</h2>
+    <div id="memory"></div>
+    <button id="forget" class="second">Forget me</button>
+    <p id="forgot" class="quiet" aria-live="polite"></p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

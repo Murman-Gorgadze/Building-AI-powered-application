@@ -128,6 +128,19 @@ def place_hold(args: PlaceHold, caller: str | None = None) -> HoldPlaced:
     return HoldPlaced(event_id=e.id, seats=args.seats, placed_at=at)
 
 
+def overview() -> dict:
+    """Every event with its decision and its hold, for the page. Rules only, no model."""
+    as_of, events = load_events()
+    held = {h["event_id"]: h["seats"] for h in holds()}
+    rows = []
+    for e in sorted(events.values(), key=lambda e: e.day):
+        d = decide(e)
+        rows.append({"event_id": e.id, "category": e.category, "tier": e.tier, "day": f"{e.day:%a %Y-%m-%d}",
+                     "sold_pct": e.sold_pct, "action": d.action, "score": d.score, "seats": d.reserve_seats,
+                     "reasons": d.reasons, "held": held.get(e.id, 0)})
+    return {"as_of": as_of.isoformat(), "events": rows}
+
+
 LOOP_TOOLS = {t.name: t for t in [
     Tool("list_events", ListEvents, list_events, operator_only=True),
     TOOLS["check_reserve"],

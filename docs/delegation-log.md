@@ -117,3 +117,13 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** `tests/test_memory.py` and `tests/test_stream.py`; the code was broken on purpose in six ways and the tests failed each time; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
 - **Cost:** no paid calls. Streaming has not been tried with a real model yet: the free requests of the day were used up.
+
+### Entry 11 · The demo page
+- **Task:** one page for the demo: events with their decisions, the planner with a tick box for each hold, questions with streamed answers, and what FanReserve remembers.
+- **Delegated to:** Claude Code (Opus 5.6). Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. <what you noticed when you used the page>
+- **Caught by:** `tests/test_app.py`; the page was used in a real browser with a stand-in for the model; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** no model calls. The page has not been used with a real model yet.

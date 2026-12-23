@@ -8,4 +8,4 @@
 
 **Alternatives.** *The starter's `NEEDS_YES` set:* shorter, but the gate is one `if`. *Asking "shall I place these?" in the chat:* the yes would go back through the model.
 
-**Consequences.** `confirm` is a command, `python -m src.agent confirm <ids>`, because FanReserve has no web server; a page can call the same function later. Plans are parked in `data/plans/`, one file per operator, because the plan and the yes are two separate processes.
+**Consequences.** `confirm` is a command, `python -m src.agent confirm <ids>`, and the page (`src/app.py`, `POST /plan/confirm`) calls the same function. Plans are parked in `data/plans/`, one file per operator, because the plan and the yes are two separate processes.
