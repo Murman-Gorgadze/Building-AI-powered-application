@@ -50,8 +50,8 @@ Decide which upcoming events should hold seats back for loyal fans, how many, an
 | Information | Where it lives |
 |---|---|
 | Weights, thresholds, holiday list | constants at the top of `src/reserve.py` |
-| Model id, key, log path | environment: `FANRESERVE_MODEL`, `OPENROUTER_API_KEY`, `FANRESERVE_USAGE_LOG` (`.env.example`) |
-| Prices | `PRICES` in `src/llm.py`, with the date they were read |
+| Model id, key, log path | environment: `FANRESERVE_PATH` (a name in `src/providers.py`), `OPENROUTER_API_KEY`, `FANRESERVE_USAGE_LOG` (`.env.example`) |
+| Prices | `PRICES` in `src/providers.py`, with the date they were read |
 | Why things are the way they are | `docs/decisions/` |
 
 ## Constraints

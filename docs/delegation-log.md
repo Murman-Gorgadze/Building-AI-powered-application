@@ -62,3 +62,14 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** <pytest, the first live run, reading the FAIL lines, ...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
 - **Cost:** <requests used on the free models; $0>
+
+### Entry 6 · Lab 11 Portable Core
+- **Task:** one table for every model name, the seam test, a second path, the golden set measured per path, the README pattern map.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-11/` in the course repo, this repo. Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. The free judge model had been withdrawn (404), so the merge gate was one busy fallback away from failing every pull request. Found by asking it one question before writing any code; replaced (`docs/decisions/0010`).
+  2. <what you noticed when you read the diff>
+- **Caught by:** the seam test, red on the old code (`evals/judge.py`, `evals/run_golden.py`) and green after the move; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** free models only, $0.

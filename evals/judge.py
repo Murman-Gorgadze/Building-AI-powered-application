@@ -12,12 +12,12 @@ import re
 
 from src import llm
 
-JUDGE_MODEL = "meta/muse-ember-1.1:free"       # Meta; the answers come from NVIDIA's Nemotron (run_golden.ANSWER_MODEL)
-# Asked only when the one before could not be reached. Never the answering model's family.
-# 2026-12-11: the Gemma models were the judge until their free provider answered every call with 429
-# from 12-08 to 12-11; Muse Ember answered at once and scored both a right and a wrong answer correctly.
-FALLBACKS = ("google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free")
-MAX_TOKENS = 4000   # Muse Ember thinks before it answers: at 200 its reply was empty, at 1500 4 of 10 were cut off
+JUDGE_PATH = "judge"                           # path names from src/providers.py; the model names live there
+# Asked only when the one before could not be reached. Never the family that answers in the gate.
+# The judge has changed twice because a free model went away (429 from 12-08 to 12-11, then 404 on
+# 12-23): why each one was chosen is in docs/decisions/0006 and 0010.
+FALLBACKS = ("judge-2", "judge-3")
+MAX_TOKENS = 4000   # the judges think before they answer: at 200 a reply was empty, at 1500 4 of 10 were cut off
 THRESHOLD = 0.70                               # the course standard; raise it later, never lower it
 
 SYSTEM = "You are a strict grader. Reply with JSON only."
@@ -33,15 +33,15 @@ Reply with JSON only, like {{"score": 0.0, "reason": "one sentence"}}"""
 
 def judge(question: str, sources: str, answer: str, chat=llm.chat) -> tuple[float, str]:
     prompt = RUBRIC.format(question=question, sources=sources or "(none)", answer=answer)
-    for model_id in (JUDGE_MODEL, *FALLBACKS):
+    for path in (JUDGE_PATH, *FALLBACKS):
         try:
-            reply, _ = chat(SYSTEM, prompt, feature="judge", max_tokens=MAX_TOKENS, model_id=model_id)
+            reply, _ = chat(SYSTEM, prompt, feature="judge", max_tokens=MAX_TOKENS, path=path)
             break
         except llm.LLMUnavailable as err:
             failed = err
     else:
         return 0.0, f"the judge could not be reached ({failed})"         # no evidence is not a pass
-    by = "" if model_id == JUDGE_MODEL else f" [judged by {model_id}]"
+    by = "" if path == JUDGE_PATH else f" [judged by {path}]"
     found = re.search(r"\{.*\}", reply or "", re.S)                       # the JSON object in the reply
     try:
         data = json.loads(found.group(0))

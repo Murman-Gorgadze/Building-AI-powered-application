@@ -43,7 +43,7 @@ def test_no_model_call_for_skip_or_watch():
 
 
 def test_no_key_still_gives_the_operator_a_reason(monkeypatch):
-    monkeypatch.setattr(llm, "_client", None)
+    monkeypatch.setattr(llm, "_clients", {})
     sentence, source = explain(BIG, chat=llm.chat)
     assert source.startswith("template:no-model") and "5,000 seats (score 78)" in sentence
 
@@ -53,7 +53,7 @@ def test_facts_are_only_the_decision():
 
 
 def test_cli_without_key(capsys, monkeypatch):
-    monkeypatch.setattr(llm, "_client", None)
+    monkeypatch.setattr(llm, "_clients", {})
     assert main(["--tier", "1", "--day", "2026-10-23", "--capacity", "50000", "--sold", "85", "--days-out", "21"]) == 0
     out = capsys.readouterr().out
     assert "RESERVE score=78 seats=5000" in out and "reason [template:no-model" in out

@@ -133,8 +133,8 @@ def test_ask_retries_an_unavailable_model_once_then_counts_the_failure():
 def a_chat(reply):
     seen = {}
 
-    def chat(system, user, feature, max_tokens=120, model_id=None):
-        seen.update(user=user, feature=feature, model_id=model_id)
+    def chat(system, user, feature, max_tokens=120, path=None):
+        seen.update(user=user, feature=feature, path=path)
         if isinstance(reply, Exception):
             raise reply
         return reply, {}
@@ -145,7 +145,7 @@ def a_chat(reply):
 def test_the_judge_reads_json_inside_other_text_and_uses_its_own_model():
     chat = a_chat('Sure.\n```json\n{"score": 0.8, "reason": "all supported"}\n```')
     assert judge_module.judge("q", "src", "a", chat=chat) == (0.8, "all supported")
-    assert chat.seen["model_id"] == judge_module.JUDGE_MODEL and chat.seen["feature"] == "judge"
+    assert chat.seen["path"] == judge_module.JUDGE_PATH and chat.seen["feature"] == "judge"
 
 
 def test_no_evidence_from_the_judge_is_not_a_pass():
@@ -157,20 +157,21 @@ def test_no_evidence_from_the_judge_is_not_a_pass():
 def test_a_busy_judge_model_hands_over_to_the_fallback_and_says_so():
     seen = []
 
-    def chat(system, prompt, feature, max_tokens, model_id):
-        seen.append(model_id)
-        if model_id == judge_module.JUDGE_MODEL:
+    def chat(system, prompt, feature, max_tokens, path):
+        seen.append(path)
+        if path == judge_module.JUDGE_PATH:
             raise llm.LLMUnavailable("429 Provider returned error")
         return '{"score": 0.9, "reason": "supported"}', {}
     points, reason = judge_module.judge("q", "s", "a", chat=chat)
-    assert seen == [judge_module.JUDGE_MODEL, judge_module.FALLBACKS[0]]     # stops at the first that answers
+    assert seen == [judge_module.JUDGE_PATH, judge_module.FALLBACKS[0]]     # stops at the first that answers
     assert points == 0.9 and reason == f"supported [judged by {judge_module.FALLBACKS[0]}]"
 
 
 def test_the_judge_and_the_answers_come_from_different_families():
-    from evals.run_golden import ANSWER_MODEL
-    for judge_model in (judge_module.JUDGE_MODEL, *judge_module.FALLBACKS):
-        assert ANSWER_MODEL.split("/")[0] != judge_model.split("/")[0]
+    from evals.run_golden import ANSWER_PATH
+    from src.providers import where
+    for path in (judge_module.JUDGE_PATH, *judge_module.FALLBACKS):
+        assert where(ANSWER_PATH)[2].split("/")[0] != where(path)[2].split("/")[0]
 
 
 # ---------------------------------------------------------------- the set itself

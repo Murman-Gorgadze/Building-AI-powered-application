@@ -1,8 +1,8 @@
 """The only file that talks to a model (docs/decisions/0003): chat() and, from Week 5, complete_tools().
 
-Every call writes one line to logs/usage.jsonl: time, feature, model, tokens,
-cost and latency. The key comes from the environment (OPENROUTER_API_KEY),
-never from a file in the repo. The client is built lazily, so importing this
+Which model answers is a path name from src/providers.py (Lab 11), never a model name here.
+Every call writes one line to logs/usage.jsonl: time, feature, path, model, tokens,
+cost and latency. The key comes from the environment, never from a file in the repo. The client is built lazily, so importing this
 module needs no key, and tests replace `client` with a fake.
 """
 from __future__ import annotations
@@ -13,58 +13,54 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "google/gemini-3.8-flash"
+from src import providers
 
 # Room for one agent turn (complete_tools). Thinking models spend these tokens on reasoning before
 # they answer: at 400 the 2026-12-11 CI run got empty or cut-off replies on 5 of 10 (decision 0008).
 TOOL_TURN_MAX_TOKENS = 4000
-
-# USD per million tokens (input, output), read from openrouter.ai/api/v1/models
-# on 2026-11-18. Re-check before trusting the cost column.
-PRICES = {
-    "google/gemini-3.8-flash": (0.825, 4.125),
-    "google/gemini-3.5-flash-lite": (0.30, 2.50),
-}
 
 
 class LLMUnavailable(RuntimeError):
     """No key, or the provider failed. Callers fall back to a non-model path."""
 
 
-def model() -> str:
-    return os.environ.get("FANRESERVE_MODEL", DEFAULT_MODEL)
-
-
 def log_path() -> Path:
     return Path(os.environ.get("FANRESERVE_USAGE_LOG", "logs/usage.jsonl"))
 
 
-_client = None
+_clients: dict[str, object] = {}     # one client per supplier address, built on first use
 
 
-def client():
-    global _client
-    if _client is None:
-        key = os.environ.get("OPENROUTER_API_KEY")
-        if not key:
-            raise LLMUnavailable("OPENROUTER_API_KEY is not set; export it in your shell")
+def client(path: str | None = None):
+    url, key, _model = providers.where(path)
+    if not key:
+        raise LLMUnavailable(f"{providers.key_name(path)} is not set; export it in your shell")
+    if url not in _clients:
         from openai import OpenAI  # imported here so tests and CI never need the package to reach the network
 
-        _client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=key, timeout=20)
-    return _client
+        _clients[url] = OpenAI(base_url=url, api_key=key, timeout=20)
+    return _clients[url]
+
+
+def _resolve(path: str | None) -> tuple[str, str]:
+    """(path name, model name). A typo in FANRESERVE_PATH is told to the caller, not a traceback."""
+    path = providers.current(path)
+    if path not in providers.PATHS:
+        raise LLMUnavailable(f"no path named '{path}'; choose one of: {', '.join(providers.PATHS)}")
+    return path, providers.where(path)[2]
 
 
 def cost_usd(model_id: str, tokens_in: int, tokens_out: int) -> float:
-    price_in, price_out = PRICES.get(model_id, (0.0, 0.0))
+    price_in, price_out = providers.PRICES.get(model_id, (0.0, 0.0))
     return round((tokens_in * price_in + tokens_out * price_out) / 1_000_000, 8)
 
 
-def log_usage(feature: str, model_id: str, tokens_in: int, tokens_out: int,
+def log_usage(feature: str, path_name: str, model_id: str, tokens_in: int, tokens_out: int,
               latency_ms: int, ok: bool = True) -> dict:
     line = {
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "feature": feature,
+        "path": path_name,
         "model": model_id,
         "tokens_in": tokens_in,
         "tokens_out": tokens_out,
@@ -80,13 +76,13 @@ def log_usage(feature: str, model_id: str, tokens_in: int, tokens_out: int,
 
 
 def chat(system: str, user: str, feature: str, max_tokens: int = 120,
-         model_id: str | None = None) -> tuple[str, dict]:
+         path: str | None = None) -> tuple[str, dict]:
     """One chat completion. Returns (text, usage line). Raises LLMUnavailable.
-    `model_id` overrides FANRESERVE_MODEL for this call only (the Week 9 judge uses it)."""
-    model_id = model_id or model()
+    `path` is a name from src/providers.py, for this call only (the judge uses it)."""
+    path, model_id = _resolve(path)
     started = time.perf_counter()
     try:
-        resp = client().chat.completions.create(
+        resp = client(path).chat.completions.create(
             model=model_id,
             temperature=0,
             max_tokens=max_tokens,
@@ -96,10 +92,10 @@ def chat(system: str, user: str, feature: str, max_tokens: int = 120,
     except LLMUnavailable:
         raise
     except Exception as err:  # network, 401, 429, 5xx: log the failed call, then let the caller fall back
-        log_usage(feature, model_id, 0, 0, round((time.perf_counter() - started) * 1000), ok=False)
+        log_usage(feature, path, model_id, 0, 0, round((time.perf_counter() - started) * 1000), ok=False)
         raise LLMUnavailable(f"model call failed: {type(err).__name__}: {err}") from err
     u = resp.usage
-    usage = log_usage(feature, model_id, u.prompt_tokens or 0, u.completion_tokens or 0,
+    usage = log_usage(feature, path, model_id, u.prompt_tokens or 0, u.completion_tokens or 0,
                       round((time.perf_counter() - started) * 1000))
     return (resp.choices[0].message.content or "").strip(), usage
 
@@ -111,20 +107,20 @@ def complete_tools(messages: list[dict], tools: list[dict], feature: str = "act"
     Returns {"content", "tool_calls": [{"id", "name", "arguments"}], "reasoning_details"}.
     The model only ASKS for a tool; src/act.py decides whether anything runs. Raises LLMUnavailable.
     """
-    model_id = model()
+    path, model_id = _resolve(None)
     started = time.perf_counter()
     try:
-        resp = client().chat.completions.create(
+        resp = client(path).chat.completions.create(
             model=model_id, temperature=0, max_tokens=max_tokens,
             messages=messages, tools=tools, tool_choice="auto",
         )
     except LLMUnavailable:
         raise
     except Exception as err:
-        log_usage(feature, model_id, 0, 0, round((time.perf_counter() - started) * 1000), ok=False)
+        log_usage(feature, path, model_id, 0, 0, round((time.perf_counter() - started) * 1000), ok=False)
         raise LLMUnavailable(f"model call failed: {type(err).__name__}: {err}") from err
     u = resp.usage
-    log_usage(feature, model_id, u.prompt_tokens or 0, u.completion_tokens or 0,
+    log_usage(feature, path, model_id, u.prompt_tokens or 0, u.completion_tokens or 0,
               round((time.perf_counter() - started) * 1000))
     m = resp.choices[0].message
     calls = [{"id": c.id, "name": c.function.name, "arguments": c.function.arguments or "{}"}

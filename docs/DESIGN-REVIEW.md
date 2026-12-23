@@ -45,7 +45,7 @@ flowchart LR
 
 | Model call | Model id | Input | Output | Validated by | Status |
 |---|---|---|---|---|---|
-| operator reason | `google/gemini-3.8-flash` (`FANRESERVE_MODEL`, `.env.example`) | `facts()`: action, score, seats, reasons | one sentence | `is_grounded()` in `src/reason.py`, else template | **built**, `tests/test_reason.py` |
+| operator reason | `google/gemini-3.8-flash` (path `cheap` in `src/providers.py`) | `facts()`: action, score, seats, reasons | one sentence | `is_grounded()` in `src/reason.py`, else template | **built**, `tests/test_reason.py` |
 | grounded fan answer | not chosen | question + retrieved sources | answer + citations | schema check + citation check | **planned** |
 | ticket extraction | not chosen | downscaled photo + schema | value, evidence, confidence per field | schema check + confidence policy | **planned** |
 | embeddings | not chosen | corpus chunks, question | vectors | index refuses a mismatched model | **planned** |

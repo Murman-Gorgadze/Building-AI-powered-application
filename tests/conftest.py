@@ -6,6 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.pop("OPENROUTER_API_KEY", None)   # tests never reach a real model
+os.environ.pop("FANRESERVE_PATH", None)      # a path set in your shell does not reach the tests
 os.environ.pop("FANRESERVE_OPERATOR", None)  # the MCP door starts signed out unless a test signs in
 
 

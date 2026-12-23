@@ -21,13 +21,14 @@ from pathlib import Path
 
 import yaml
 
-from evals.judge import JUDGE_MODEL, THRESHOLD, judge
+from evals.judge import JUDGE_PATH, THRESHOLD, judge
 from src import act as agent
+from src import providers
 
 GOLDEN = Path("evals/golden.yaml")
 RESULTS = Path("evals/results")
 
-ANSWER_MODEL = "nvidia/nemotron-3.5-lightning:free"   # free, supports tools; FANRESERVE_MODEL overrides it
+ANSWER_PATH = "free"              # a path in src/providers.py that costs nothing; FANRESERVE_PATH overrides it
 OPERATOR = "op-golden"            # a test operator, the stand-in for sign-in: never a real person
 REFUSAL = re.compile(r"^\W*I (can't|can’t|cannot)\b", re.I)   # the refusal rule in src/act.py SYSTEM
 UNAVAILABLE = "The model is unavailable"                      # src/act.py's text when the model fails
@@ -133,8 +134,8 @@ def run(ask=ask, judge=judge, pause=PAUSE_S, note=None) -> dict:
             print(f"        {w}")
     passed = sum(r["pass"] for r in rows)
     report = {"passed": passed, "total": len(rows), "pass_rate": round(passed / len(rows), 2),
-              "threshold": spec["threshold"], "answer_model": os.environ.get("FANRESERVE_MODEL"),
-              "judge_model": JUDGE_MODEL if judge else None, **({"note": note} if note else {}), "items": rows}
+              "threshold": spec["threshold"], "answer_path": providers.current(), "answer_model": providers.where()[2],
+              "judge_model": providers.where(JUDGE_PATH)[2] if judge else None, **({"note": note} if note else {}), "items": rows}
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"{datetime.now():%Y-%m-%d-%H%M}.json").write_text(
         json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -147,7 +148,7 @@ if __name__ == "__main__":
     ap.add_argument("--no-judge", action="store_true")
     ap.add_argument("--rejudge", metavar="RESULTS_JSON", help="grade a past run's saved answers again")
     args = ap.parse_args()
-    os.environ.setdefault("FANRESERVE_MODEL", ANSWER_MODEL)
+    os.environ.setdefault(providers.PATH_VARIABLE, ANSWER_PATH)
     the_judge = None if args.no_judge else patient(judge)
     if args.rejudge:
         report = run(ask=saved(args.rejudge), judge=the_judge, note=f"answers from {args.rejudge}")

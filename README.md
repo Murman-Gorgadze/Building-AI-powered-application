@@ -20,6 +20,25 @@ For a model-written reason, export `OPENROUTER_API_KEY` in your shell first (nev
 ## How it works
 `src/reserve.py` scores an event from tier, weekday, holiday, tour stop and sell-through speed, then returns RESERVE / WATCH / SKIP, the seats to hold and the reasons. No model is involved. `src/reason.py` asks a model, through `src/llm.py`, to turn those reasons into one sentence, and throws the sentence away if it contains any number the decision did not produce. Key decisions: [docs/decisions/](docs/decisions/)
 
+Every model name is in one table, `src/providers.py`, and the rest of the code asks for a path by name. Changing the model is one setting: `FANRESERVE_PATH=backup python -m src.act "..."`. The paths, measured: [docs/paths.md](docs/paths.md).
+
+## Where each pattern lives
+| # | Pattern | Where it lives | A reader can check |
+|---|---|---|---|
+| 1 | Context as Budget | `src/llm.py`, `log_usage()` | `logs/usage.jsonl`: one line per model call with tokens and cost · `tests/test_llm.py` |
+| 2 | Spec Before Code | `docs/spec.md`, `AGENTS.md` | acceptance criteria 1 to 8 · `tests/test_reserve.py`, `tests/test_reason.py` |
+| 3 | Uncertainty-Aware UX | the WATCH band in `src/reserve.py` | a score of 40 to 59 holds no seats · `tests/test_reserve.py` |
+| 4 | Grounded Generation | `is_grounded()` in `src/reason.py` | a sentence with an invented number is thrown away · `tests/test_reason.py` |
+| 5 | Tool Contract | `src/contracts.py`, `src/tools.py`, `src/mcp_server.py` | a bad argument is refused at both doors · `tests/test_mcp.py`, `evals/tools/` |
+| 6 | Session State | not yet | |
+| 7 | Supervised Autonomy Loop | not yet: `src/act.py` has the loop and its limit of 3 turns, but no step that waits for a yes | |
+| 8 | Fallback Chain | not yet: only the judge has one (`FALLBACKS` in `evals/judge.py`), the product does not | `tests/test_judge.py` |
+| 9 | Golden Set Gate | `evals/golden.yaml`, `evals/judge.py`, `.github/workflows/ci.yml` | the red run that blocked a merge: [docs/gate-proof.md](docs/gate-proof.md) |
+| 10 | Least-Privilege Deployment | `src/guard.py`: `allow()`, `fence()`, `RULE` | `tests/test_guard.py`, `tests/test_finding.py`, [docs/red-team.md](docs/red-team.md) |
+| 11 | Portable Core | `src/providers.py`, `src/llm.py` | `tests/test_seam.py`, [docs/paths.md](docs/paths.md) |
+
+**Not yet:** 3 rows (6, 7 and 8).
+
 ## Does it work? (evidence)
 | What we measure | Result | Where |
 |---|---|---|
