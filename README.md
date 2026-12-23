@@ -32,12 +32,12 @@ Every model name is in one table, `src/providers.py`, and the rest of the code a
 | 5 | Tool Contract | `src/contracts.py`, `src/tools.py`, `src/mcp_server.py` | a bad argument is refused at both doors · `tests/test_mcp.py`, `evals/tools/` |
 | 6 | Session State | not yet | |
 | 7 | Supervised Autonomy Loop | not yet: `src/act.py` has the loop and its limit of 3 turns, but no step that waits for a yes | |
-| 8 | Fallback Chain | not yet: only the judge has one (`FALLBACKS` in `evals/judge.py`), the product does not | `tests/test_judge.py` |
+| 8 | Fallback Chain | `src/router.py`, `chain()` | the second model answers when the first is down · `tests/test_router.py`, [docs/fallback-plan.md](docs/fallback-plan.md) |
 | 9 | Golden Set Gate | `evals/golden.yaml`, `evals/judge.py`, `.github/workflows/ci.yml` | the red run that blocked a merge: [docs/gate-proof.md](docs/gate-proof.md) |
 | 10 | Least-Privilege Deployment | `src/guard.py`: `allow()`, `fence()`, `RULE` | `tests/test_guard.py`, `tests/test_finding.py`, [docs/red-team.md](docs/red-team.md) |
 | 11 | Portable Core | `src/providers.py`, `src/llm.py` | `tests/test_seam.py`, [docs/paths.md](docs/paths.md) |
 
-**Not yet:** 3 rows (6, 7 and 8).
+**Not yet:** 2 rows (6 and 7).
 
 ## Does it work? (evidence)
 | What we measure | Result | Where |

@@ -25,7 +25,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from . import llm
+from . import llm, router
 from .guard import LIMIT_PER_MINUTE, RULE, allow, fence
 from .tools import Tool, ToolFailure, caller_key, invalid_arguments, tools_for, unknown_tool
 
@@ -87,7 +87,7 @@ SLOW_DOWN = ("Slow down: that is more than {limit} questions in a minute. Nothin
 def act(question: str, caller: str | None = None, model=None) -> Reply:
     if not allow(caller or "anonymous"):                   # the guard, before any model call
         return Reply("stopped", SLOW_DOWN.format(limit=LIMIT_PER_MINUTE))
-    model = model or llm.complete_tools
+    model = model or router.complete                       # tests and golden runs pass one model instead
     allowed = tools_for(caller)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
     calls: list[dict] = []
@@ -96,6 +96,8 @@ def act(question: str, caller: str | None = None, model=None) -> Reply:
             msg = model(messages, [t.schema() for t in allowed.values()])
         except llm.LLMUnavailable as err:
             return Reply("stopped", f"The model is unavailable ({err}). Run python -m src.reserve directly.", calls)
+        if msg.get("degraded"):                              # every model in the chain is down
+            return Reply("stopped", msg["content"], calls)
         if not msg["tool_calls"]:
             return Reply("answered", (msg["content"] or "").strip() or EMPTY_REPLY, calls)
         messages.append(as_assistant(msg))
@@ -114,6 +116,8 @@ def as_assistant(msg: dict) -> dict:
            "tool_calls": [{"id": c["id"], "type": "function",
                            "function": {"name": c["name"], "arguments": c["arguments"]}}
                           for c in msg["tool_calls"]]}
+    if msg.get("path"):                                      # who wrote it; src/llm.py removes it before sending
+        out["path"] = msg["path"]
     if msg.get("reasoning_details"):
         out["reasoning_details"] = msg["reasoning_details"]
     return out

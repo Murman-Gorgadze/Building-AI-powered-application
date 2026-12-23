@@ -21,7 +21,13 @@ TOOL_TURN_MAX_TOKENS = 4000
 
 
 class LLMUnavailable(RuntimeError):
-    """No key, or the provider failed. Callers fall back to a non-model path."""
+    """No key, or the provider failed. Callers fall back to a non-model path.
+    `kind` and `status_code` are the provider's own error, for src/router.py to decide what to do next."""
+
+    def __init__(self, message: str, error: Exception | None = None):
+        super().__init__(message)
+        self.kind = type(error).__name__ if error else "LLMUnavailable"
+        self.status_code = getattr(error, "status_code", None)
 
 
 def log_path() -> Path:
@@ -93,37 +99,54 @@ def chat(system: str, user: str, feature: str, max_tokens: int = 120,
         raise
     except Exception as err:  # network, 401, 429, 5xx: log the failed call, then let the caller fall back
         log_usage(feature, path, model_id, 0, 0, round((time.perf_counter() - started) * 1000), ok=False)
-        raise LLMUnavailable(f"model call failed: {type(err).__name__}: {err}") from err
+        raise LLMUnavailable(f"model call failed: {type(err).__name__}: {err}", err) from err
     u = resp.usage
     usage = log_usage(feature, path, model_id, u.prompt_tokens or 0, u.completion_tokens or 0,
                       round((time.perf_counter() - started) * 1000))
     return (resp.choices[0].message.content or "").strip(), usage
 
 
+def _for_path(messages: list[dict], path: str) -> list[dict]:
+    """The messages as this path may see them. `path` on an assistant turn is our own note of who wrote
+    it. reasoning_details go back only to the model that wrote them: another one may refuse them."""
+    out = []
+    for m in messages:
+        wrote = m.get("path", path)
+        out.append({k: v for k, v in m.items()
+                    if k != "path" and (k != "reasoning_details" or wrote == path)})
+    return out
+
+
 def complete_tools(messages: list[dict], tools: list[dict], feature: str = "act",
-                   max_tokens: int = TOOL_TURN_MAX_TOKENS) -> dict:
+                   max_tokens: int = TOOL_TURN_MAX_TOKENS, path: str | None = None,
+                   timeout: float | None = None) -> dict:
     """One model turn that may ask for tools (Week 5). Same client, same usage log.
 
-    Returns {"content", "tool_calls": [{"id", "name", "arguments"}], "reasoning_details"}.
+    Returns {"content", "tool_calls": [{"id", "name", "arguments"}], "reasoning_details", "path", "usage"}.
+    With a `timeout` the SDK's own silent retries are off: the router owns what happens next.
     The model only ASKS for a tool; src/act.py decides whether anything runs. Raises LLMUnavailable.
     """
-    path, model_id = _resolve(None)
+    path, model_id = _resolve(path)
     started = time.perf_counter()
     try:
-        resp = client(path).chat.completions.create(
-            model=model_id, temperature=0, max_tokens=max_tokens,
-            messages=messages, tools=tools, tool_choice="auto",
+        api = client(path)
+        if timeout:
+            api = api.with_options(timeout=timeout, max_retries=0)
+        resp = api.chat.completions.create(
+            model=model_id, temperature=0, max_tokens=max_tokens, messages=_for_path(messages, path),
+            **({"tools": tools, "tool_choice": "auto"} if tools else {}),
         )
     except LLMUnavailable:
         raise
     except Exception as err:
         log_usage(feature, path, model_id, 0, 0, round((time.perf_counter() - started) * 1000), ok=False)
-        raise LLMUnavailable(f"model call failed: {type(err).__name__}: {err}") from err
+        raise LLMUnavailable(f"model call failed: {type(err).__name__}: {err}", err) from err
     u = resp.usage
-    log_usage(feature, path, model_id, u.prompt_tokens or 0, u.completion_tokens or 0,
+    usage = log_usage(feature, path, model_id, u.prompt_tokens or 0, u.completion_tokens or 0,
               round((time.perf_counter() - started) * 1000))
     m = resp.choices[0].message
     calls = [{"id": c.id, "name": c.function.name, "arguments": c.function.arguments or "{}"}
              for c in (m.tool_calls or [])]
     extra = getattr(m, "model_extra", None) or {}
-    return {"content": m.content, "tool_calls": calls, "reasoning_details": extra.get("reasoning_details")}
+    return {"content": m.content, "tool_calls": calls, "reasoning_details": extra.get("reasoning_details"),
+            "path": path, "usage": usage}

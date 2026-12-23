@@ -23,7 +23,7 @@ import yaml
 
 from evals.judge import JUDGE_PATH, THRESHOLD, judge
 from src import act as agent
-from src import providers
+from src import llm, providers
 
 GOLDEN = Path("evals/golden.yaml")
 RESULTS = Path("evals/results")
@@ -51,7 +51,13 @@ def patient(judge, sleep=time.sleep):
     return again
 
 
-def ask(question: str, act=agent.act, sleep=time.sleep) -> dict:
+def one_path(question: str, caller: str | None = None) -> agent.Reply:
+    """The agent on exactly one path. Never through src/router.py: a fallback would answer for a model
+    that is down, and the score would belong to another model."""
+    return agent.act(question, caller=caller, model=llm.complete_tools)
+
+
+def ask(question: str, act=one_path, sleep=time.sleep) -> dict:
     """One question through the agent, described the way score() and the judge read it.
 
     status    "answered", "refused" (the reply starts with "I can't") or "stopped" (no answer at all)

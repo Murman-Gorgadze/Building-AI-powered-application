@@ -73,3 +73,14 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** the seam test, red on the old code (`evals/judge.py`, `evals/run_golden.py`) and green after the move; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
 - **Cost:** free models only, $0.
+
+### Entry 7 · Lab 8 Fallback Chain
+- **Task:** `src/router.py` in front of both model features, its tests, the fallback plan.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-8/` in the course repo, this repo. Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. The course starter would have stopped on the two failures we really have, 402 and 404 (`docs/decisions/0011`).
+  2. <what you noticed when you read the diff>
+- **Caught by:** `tests/test_router.py`; the router was broken on purpose in four ways and the tests failed each time; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** free models only, $0.

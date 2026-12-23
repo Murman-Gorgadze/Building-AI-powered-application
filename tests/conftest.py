@@ -19,6 +19,16 @@ def usage_log(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def router_log(tmp_path, monkeypatch):
+    """The router starts each test with an empty cache and a temp log."""
+    from src import router
+    router.CACHE.clear()
+    path = tmp_path / "router.jsonl"
+    monkeypatch.setenv("FANRESERVE_ROUTER_LOG", str(path))
+    return path
+
+
+@pytest.fixture(autouse=True)
 def nobody_has_used_their_limit():
     """The guard's rate limit counts per process: each test starts with a fresh minute."""
     from src import guard

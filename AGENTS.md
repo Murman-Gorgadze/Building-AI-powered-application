@@ -20,6 +20,7 @@ table:    python -m evals.benchmark <path>   (the golden set on one path, saved 
 - Every feature ships with a test and writes a log line when it runs (Evidence Rule). Tests use a fake model.
 
 ## Always
+- Product code asks for an answer through `src/router.py` (`complete()`, `chat()`), never a model directly. Golden runs are the exception: one path, no fallback (docs/decisions/0011).
 - Model names live only in `src/providers.py`; `tests/test_seam.py` enforces it.
 - Run `pytest` before saying you are done, and paste the result.
 - Write a decision record in docs/decisions/ for any choice a newcomer would question.

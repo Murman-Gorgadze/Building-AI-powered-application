@@ -128,6 +128,18 @@ def test_ask_retries_an_unavailable_model_once_then_counts_the_failure():
     assert out["status"] == "answered"
 
 
+def test_a_golden_run_never_falls_back_to_another_model(monkeypatch):
+    from evals.run_golden import one_path
+    asked = []
+
+    def down(path=None):
+        asked.append(path)
+        raise llm.LLMUnavailable("slow", TimeoutError())          # the router would move on after this one
+    monkeypatch.setattr(llm, "client", down)
+    assert one_path("q", caller="op-golden").text.startswith("The model is unavailable")
+    assert asked == ["cheap"]
+
+
 # ---------------------------------------------------------------- the judge's reply
 
 def a_chat(reply):

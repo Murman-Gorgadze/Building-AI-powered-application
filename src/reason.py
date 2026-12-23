@@ -14,7 +14,7 @@ import re
 import sys
 from typing import Callable
 
-from src import llm
+from src import llm, router
 from src.reserve import Decision, decide, event_from_args, event_parser
 
 FEATURE = "operator_reason"
@@ -53,7 +53,7 @@ def is_grounded(sentence: str, d: Decision) -> bool:
     return _numbers(sentence) <= allowed
 
 
-def explain(d: Decision, chat: Callable[..., tuple[str, dict]] = llm.chat) -> tuple[str, str]:
+def explain(d: Decision, chat: Callable[..., tuple[str, dict]] = router.chat) -> tuple[str, str]:
     """Return (sentence, source) where source is model | template | template:<why>."""
     if d.action != "RESERVE":
         return template(d), "template"
