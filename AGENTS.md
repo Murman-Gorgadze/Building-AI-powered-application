@@ -6,6 +6,7 @@ install:  pip install -r requirements.txt
 run:      python -m src.reason --tier 1 --day 2026-10-23 --capacity 50000 --sold 85 --days-out 21
 test:     pytest            (product, tests/) · pytest hw1   (homework folders)
 tools:    python -m src.act "<question>" [--operator op-1]   (function calling, needs a key)
+plan:     python -m src.agent --operator op-1 plan "<goal>", then ... confirm <ids>   (the hold planner, needs a key)
 mcp:      FANRESERVE_OPERATOR=op-1 python -m src.mcp_server   (MCP over stdio, no key)
 golden:   python -m evals.run_golden [--no-judge]   (10 live questions to the agent, then the judge; needs a key)
 table:    python -m evals.benchmark <path>   (the golden set on one path, saved to docs/paths.md; live, about 27 requests)
@@ -32,6 +33,7 @@ table:    python -m evals.benchmark <path>   (the golden set on one path, saved 
 - Editing CI configuration (.github/)
 
 ## Never
+- Offer `place_hold` to a model or call it from a loop: a loop proposes, `confirm()` places after a person's yes (docs/decisions/0012).
 - Read or write .env, or print a key
 - Delete, skip, or weaken a test to make it pass
 - Let a model change a decision, a seat count or a hold: those come from code and the operator

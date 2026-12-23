@@ -1,0 +1,11 @@
+{
+ "note": "Synthetic events for the hold planner (src/agent.py). Sales as they stood on as_of.",
+ "as_of": "2026-10-02",
+ "events": [
+  {"event_id": "bb-1", "category": "basketball", "tier": 2, "day": "2026-10-14", "capacity": 10000, "sold_pct": 40, "is_tour": false},
+  {"event_id": "ucl-1", "category": "football", "tier": 1, "day": "2026-10-23", "capacity": 50000, "sold_pct": 85, "is_tour": false},
+  {"event_id": "con-1", "category": "concert", "tier": 2, "day": "2026-10-24", "capacity": 20000, "sold_pct": 70, "is_tour": false},
+  {"event_id": "rug-1", "category": "rugby", "tier": 2, "day": "2026-10-25", "capacity": 27000, "sold_pct": 20, "is_tour": false},
+  {"event_id": "thr-1", "category": "theatre", "tier": 3, "day": "2026-10-27", "capacity": 8000, "sold_pct": 30, "is_tour": false}
+ ]
+}

@@ -162,3 +162,13 @@ No two members wrap the same function, and neither wraps the team's Lab 5 tool (
 |---|---|---|---|
 | Murman-Gorgadze | `decide()` in `src/reserve.py` | `check_reserve` | merged, PR #9 |
 | Tornike111 | `rank_fans()` in `src/reserve.py` | `rank_loyal_fans` (operator-only) | confirmed; in Tornike's product pull request |
+
+## The hold planner's tools (`src/holds.py`)
+
+Offered only inside `src/agent.py`, never by `src/act.py` or the MCP server.
+
+| Tool | Effect | Offered to | Arguments | Must never |
+|---|---|---|---|---|
+| `list_events` | reads `data/events.json` | the loop, for a signed-in operator | `from_day`, `to_day` | write anything |
+| `propose_hold` | nothing written; the loop parks the result | the loop, for a signed-in operator | `event_id` | accept a seat count, or say the hold is placed |
+| `place_hold` | adds a line to `data/holds.jsonl` | no model; only `confirm()` after a yes | `event_id`, `seats` as shown | run twice for one event, or place a number the operator was not shown |

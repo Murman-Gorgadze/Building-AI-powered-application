@@ -4,8 +4,8 @@ Every tool takes a validated contract object (never raw model output) and return
 result. A failure we expected raises ToolFailure with a message written for the model: what
 went wrong and what to do next. Anything else is a bug and is allowed to crash loudly.
 
-Least privilege by what we did not build: no tool places a hold, edits an event or contacts
-a fan. Placing a hold will be a separate tool that waits for the operator's yes (Week 7).
+Least privilege by what we did not build: no tool here places a hold, edits an event or contacts
+a fan. Placing a hold is in src/holds.py, behind the operator's yes (src/agent.py, Week 7).
 """
 from __future__ import annotations
 

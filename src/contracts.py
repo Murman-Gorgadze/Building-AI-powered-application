@@ -79,3 +79,27 @@ class CheckDay(Contract):
     asks about a date, not an event; for a full decision call check_reserve."""
     day: EventDay
 
+
+
+# ---------------------------------------------------------------- the hold planner (Lab 7, src/holds.py)
+
+class ListEvents(Contract):
+    """The events between two dates, both included, with the facts check_reserve needs: category,
+    tier, day, capacity, percent sold and days until the event. Reads only. Use it first when the
+    operator asks you to review a period."""
+    from_day: EventDay
+    to_day: EventDay
+
+
+class ProposeHold(Contract):
+    """Put one event's hold in the plan the operator will be asked to approve. It places NO hold: a
+    person decides afterwards. Only for an event that check_reserve scored RESERVE. FanReserve works
+    out the seats itself; you only name the event."""
+    event_id: EventId
+
+
+class PlaceHold(Contract):
+    """Never offered to a model: only confirm() in src/agent.py uses it, after a person said yes.
+    `seats` is the number that person was shown."""
+    event_id: EventId
+    seats: Capacity

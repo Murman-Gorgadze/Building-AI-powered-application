@@ -19,6 +19,13 @@ def usage_log(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_real_holds(tmp_path, monkeypatch):
+    """Holds and parked plans go to a temp folder, never to data/."""
+    monkeypatch.setenv("FANRESERVE_HOLDS", str(tmp_path / "holds.jsonl"))
+    monkeypatch.setenv("FANRESERVE_PLANS", str(tmp_path / "plans"))
+
+
+@pytest.fixture(autouse=True)
 def router_log(tmp_path, monkeypatch):
     """The router starts each test with an empty cache and a temp log."""
     from src import router

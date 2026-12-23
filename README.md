@@ -15,6 +15,11 @@ pip install -r requirements.txt
 pytest
 python -m src.reason --tier 1 --day 2026-10-23 --capacity 50000 --sold 85 --days-out 21
 ```
+To plan holds and approve them (needs a key; events are made up):
+```
+python -m src.agent --operator op-1 plan "Review 20 to 31 October 2026 and propose holds"
+python -m src.agent --operator op-1 confirm <ids the plan printed>
+```
 For a model-written reason, export `OPENROUTER_API_KEY` in your shell first (never in a file). Without it, the template reason is printed.
 
 ## How it works
@@ -31,13 +36,13 @@ Every model name is in one table, `src/providers.py`, and the rest of the code a
 | 4 | Grounded Generation | `is_grounded()` in `src/reason.py` | a sentence with an invented number is thrown away · `tests/test_reason.py` |
 | 5 | Tool Contract | `src/contracts.py`, `src/tools.py`, `src/mcp_server.py` | a bad argument is refused at both doors · `tests/test_mcp.py`, `evals/tools/` |
 | 6 | Session State | not yet | |
-| 7 | Supervised Autonomy Loop | not yet: `src/act.py` has the loop and its limit of 3 turns, but no step that waits for a yes | |
+| 7 | Supervised Autonomy Loop | `src/agent.py`, `src/holds.py` | no hold is placed without a yes · `tests/test_agent.py`, [docs/agent-contract.md](docs/agent-contract.md) |
 | 8 | Fallback Chain | `src/router.py`, `chain()` | the second model answers when the first is down · `tests/test_router.py`, [docs/fallback-plan.md](docs/fallback-plan.md) |
 | 9 | Golden Set Gate | `evals/golden.yaml`, `evals/judge.py`, `.github/workflows/ci.yml` | the red run that blocked a merge: [docs/gate-proof.md](docs/gate-proof.md) |
 | 10 | Least-Privilege Deployment | `src/guard.py`: `allow()`, `fence()`, `RULE` | `tests/test_guard.py`, `tests/test_finding.py`, [docs/red-team.md](docs/red-team.md) |
 | 11 | Portable Core | `src/providers.py`, `src/llm.py` | `tests/test_seam.py`, [docs/paths.md](docs/paths.md) |
 
-**Not yet:** 2 rows (6 and 7).
+**Not yet:** 1 row (6).
 
 ## Does it work? (evidence)
 | What we measure | Result | Where |

@@ -84,3 +84,14 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** `tests/test_router.py`; the router was broken on purpose in four ways and the tests failed each time; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
 - **Cost:** free models only, $0.
+
+### Entry 8 · Lab 7 Supervised Autonomy Loop
+- **Task:** a planner that reviews a period and proposes holds, and a separate step that places them after the operator's yes.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-7/` in the course repo, this repo. Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. The starter keeps the model away from the real tool with one check; here the model is never offered it (`docs/decisions/0012`).
+  2. <what you noticed when you read the diff>
+- **Caught by:** `tests/test_agent.py`; the approval step was broken on purpose in five ways and the tests failed each time; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** free models only, $0.

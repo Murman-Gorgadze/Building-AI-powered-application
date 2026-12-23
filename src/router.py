@@ -22,7 +22,7 @@ from pathlib import Path
 from src import llm, providers
 
 PLAN_B = ("backup", "free")   # the first one that is not already the path in use
-JOBS = {"act": "act", "reason": "operator_reason"}      # job -> its feature name in logs/usage.jsonl
+JOBS = {"act": "act", "reason": "operator_reason", "plan": "plan_holds"}      # job -> its feature name in logs/usage.jsonl
 TIMEOUT_S = 15                # the slowest good agent turn in logs/usage.jsonl by 2026-12-23 took 10.1 s
 CACHE_TTL_S = 3600            # the key holds every fact of the decision, so new facts are a new question
 SORRY = ("FanReserve cannot reach its models right now. Nothing was changed and no hold was placed. "
