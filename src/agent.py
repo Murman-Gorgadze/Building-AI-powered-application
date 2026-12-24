@@ -26,8 +26,9 @@ from .guard import LIMIT_PER_MINUTE, RULE, allow, fence
 from .tools import ToolFailure, caller_key
 
 GOAL_PROMPT = """You are FanReserve's hold planner, working for a ticketing operator.
-Work in steps: list the events in the period, call check_reserve once for each event with exactly
-the facts listed, then call propose_hold for each event that scored RESERVE and no other.
+Work in steps: list the events in the period. Then, in one turn, call check_reserve for all of them,
+one call per event, with exactly the facts listed. Then, again in one turn, call propose_hold for each
+event that scored RESERVE and no other. You have few turns, so do not spend one on a single event.
 Never compute a score or a seat count yourself. A proposed hold is NOT placed: the operator decides
 afterwards, so never say a hold is placed. When every event is dealt with, reply with the one word
 DONE: the operator reads a summary written by our code, not by you. Only if you found no events, or
@@ -35,7 +36,7 @@ the period is not clear, say that instead, in one plain sentence in the operator
 """ + RULE
 
 NO_EVENTS = "I found no events to review. Name a period, such as 20 to 31 October 2026."
-MAX_STEPS = 6
+MAX_STEPS = 12                 # our 4 events need 8 when the model makes one call per turn (0016)
 PLAN_LIFETIME_S = 15 * 60      # a yes to an old plan is a yes to old sales figures
 
 

@@ -50,6 +50,17 @@ def test_the_loop_stops_after_max_steps_and_leaves_no_plan():
     assert confirm(OP, ["a-anything"]) is None and holds.holds() == []
 
 
+def test_a_model_that_makes_one_call_per_turn_still_finishes():
+    """The live run of 2026-12-24 that stopped at 6 turns: list, 4 checks, 2 proposals, DONE."""
+    listed = holds.list_events(holds.ListEvents(from_day="2026-10-20", to_day="2026-10-31")).events
+    checks = [[("check_reserve", e.model_dump(mode="json"))] for e in listed]
+    assert len(checks) == 4
+    plan = run("plan", OP, model=scripted([OCTOBER], *checks, [UCL], [CON], "DONE"))
+    assert plan.status == "needs_confirmation" and [a["event_id"] for a in plan.proposed] == ["ucl-1", "con-1"]
+    assert all(t["ok"] for t in plan.trace) and plan.trace[-1]["step"] == 7
+    assert holds.holds() == []
+
+
 def test_no_model_is_ever_offered_a_tool_that_places_a_hold():
     model = scripted("Nothing to do.")
     run("plan", OP, model=model)

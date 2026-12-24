@@ -3,7 +3,7 @@
 1. **The goal:** given a period, such as "Review 20 to 31 October 2026", check every event in it and propose the holds that FanReserve's rules recommend.
 2. **The tools the loop may use:** `list_events`, `check_reserve`, `propose_hold` (`LOOP_TOOLS` in `src/holds.py`). Not `rank_loyal_fans`: the goal needs no fan data.
 3. **What must wait for a yes:** `place_hold`. A wrong hold takes seats off sale that would have sold. The loop does not have this tool; only `confirm()` in `src/agent.py` can run it.
-4. **The most steps:** six model turns. A loop that runs out leaves no plan, so there is nothing half-finished to approve.
+4. **The most steps:** twelve model turns (`MAX_STEPS`, `docs/decisions/0016`). The prompt asks for all checks in one turn, but a model that makes one call per turn still finishes our 4 events, in 8. A loop that runs out leaves no plan, so there is nothing half-finished to approve.
 5. **What the operator sees first,** one line per hold: `a-1b2c3d4e  HOLD 5,000 seats · ucl-1 · football, tier 1 · Fri 2026-10-23 · 50,000 capacity, 85% sold, 21 days out · score 78`
 6. **The summary under the plan** is written by `summary()` in `src/agent.py`, not by the model: the period checked, the total, and each event left out with its score. A RESERVE event the model did not propose is named as missed (`docs/decisions/0015`).
 
