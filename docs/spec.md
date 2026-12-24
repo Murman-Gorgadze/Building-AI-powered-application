@@ -30,11 +30,11 @@ Decide which upcoming events should hold seats back for loyal fans, how many, an
 | Slice | What | Status |
 |---|---|---|
 | 1 · `decide()` + `rank_fans()` | rule-based score, WATCH band, fan ranking (`src/reserve.py`) | **done**, from HW1 |
-| 2 · operator reason | one grounded sentence per RESERVE, through `src/llm.py` (`src/reason.py`) | **done**, waiting for the first live log line |
-| 3 · tool contract (HW2) | `decide()` as a typed, read-only tool: tier 1..3, sold_pct 0..100, no write access; MCP server; 5 golden cases incl. one adversarial | planned, Lab 5 / HW2 |
+| 2 · operator reason | one grounded sentence per RESERVE, through `src/llm.py` (`src/reason.py`) | **done** |
+| 3 · tool contract (HW2) | `decide()` as a typed, read-only tool: tier 1..3, sold_pct 0..100, no write access; MCP server; 5 golden cases incl. one adversarial | **done**, HW2 (`src/tools.py`, `src/mcp_server.py`) |
 | 4 · fan Q&A with citations | retrieval over reserve rules, calendar and FAQ; refuse when nothing relevant is found | planned |
 | 5 · ticket-photo attendance | extract event, date, category with evidence and confidence; low confidence goes to review | planned |
-| 6 · operator agent | reviews the week's events, proposes holds, waits for a yes before any hold | planned, Lab 7 |
+| 6 · operator agent | reviews a period's events, proposes holds, waits for a yes before any hold (`src/agent.py`) | built on made-up events; no ticketing system connected |
 
 ## Acceptance criteria (slices 1 and 2)
 1. Tier 1, Fri 2026-10-23, capacity 50,000, 85% sold, 21 days out → RESERVE, score 78, 5,000 seats (10% for tier 1).
@@ -50,8 +50,8 @@ Decide which upcoming events should hold seats back for loyal fans, how many, an
 | Information | Where it lives |
 |---|---|
 | Weights, thresholds, holiday list | constants at the top of `src/reserve.py` |
-| Model id, key, log path | environment: `FANRESERVE_MODEL`, `OPENROUTER_API_KEY`, `FANRESERVE_USAGE_LOG` (`.env.example`) |
-| Prices | `PRICES` in `src/llm.py`, with the date they were read |
+| Model id, key, log path | environment: `FANRESERVE_PATH` (a name in `src/providers.py`), `OPENROUTER_API_KEY`, `FANRESERVE_USAGE_LOG` (`.env.example`) |
+| Prices | `PRICES` in `src/providers.py`, with the date they were read |
 | Why things are the way they are | `docs/decisions/` |
 
 ## Constraints

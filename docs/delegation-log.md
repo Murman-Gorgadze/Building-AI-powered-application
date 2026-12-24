@@ -62,3 +62,80 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** <pytest, the first live run, reading the FAIL lines, ...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
 - **Cost:** <requests used on the free models; $0>
+
+### Entry 6 · Lab 11 Portable Core
+- **Task:** one table for every model name, the seam test, a second path, the golden set measured per path, the README pattern map.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-11/` in the course repo, this repo. Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. The free judge model had been withdrawn (404), so the merge gate was one busy fallback away from failing every pull request. Found by asking it one question before writing any code; replaced (`docs/decisions/0010`).
+  2. <what you noticed when you read the diff>
+- **Caught by:** the seam test, red on the old code (`evals/judge.py`, `evals/run_golden.py`) and green after the move; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** free models only, $0.
+
+### Entry 7 · Lab 8 Fallback Chain
+- **Task:** `src/router.py` in front of both model features, its tests, the fallback plan.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-8/` in the course repo, this repo. Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. The course starter would have stopped on a withdrawn model (404, seen on 23 December) or a key without credit (402, not seen yet) (`docs/decisions/0011`).
+  2. <what you noticed when you read the diff>
+- **Caught by:** `tests/test_router.py`; the router was broken on purpose in four ways and the tests failed each time; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** free models only, $0.
+
+### Entry 8 · Lab 7 Supervised Autonomy Loop
+- **Task:** a planner that reviews a period and proposes holds, and a separate step that places them after the operator's yes.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-7/` in the course repo, this repo. Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. The starter keeps the model away from the real tool with one check; here the model is never offered it (`docs/decisions/0012`).
+  2. <what you noticed when you read the diff>
+- **Caught by:** `tests/test_agent.py`; the approval step was broken on purpose in five ways and the tests failed each time; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** one live planner run on `cheap`, by mistake instead of a free path: 4 calls, about $0.011 by our price table; OpenRouter showed no charge.
+
+### Entry 9 · A judge that can be trusted
+- **Task:** replace the judge picked earlier the same day, and grade the saved answers again.
+- **Delegated to:** Claude Code (Opus 5.6). Date: 23 December 2026. I chose to stay on free models.
+- **Came back wrong / found:**
+  1. The agent had picked the first judge after two easy answers. The new one was tested on right and wrong answers whose verdict was known (`docs/decisions/0013`).
+  2. The 15 second limit in the new router would not have worked: the SDK's timeout does not stop a connection that is kept open. Fixed, with a test.
+  3. <what you noticed when you read the diff>
+- **Caught by:** reading the answers behind a 3/10 score; the latency column of `logs/usage.jsonl`; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** free models only.
+
+### Entry 10 · Lab 6 Session State
+- **Task:** streamed answers, a memory with scope, lifetime and deletion, and local web endpoints.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `Lab-6/` in the course repo, my HW2 journal for Week 6 (what FanReserve should remember). Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. The audit's sentence "the operator's question is not stored anywhere" is no longer true inside a conversation; written down in `docs/state-contract.md`.
+  2. <what you noticed when you read the diff>
+- **Caught by:** `tests/test_memory.py` and `tests/test_stream.py`; the code was broken on purpose in six ways and the tests failed each time; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** no paid calls. Streaming, a follow-up question and memory were tried with real free models on 24 December and worked.
+
+### Entry 11 · The demo page
+- **Task:** one page for the demo: events with their decisions, the planner with a tick box for each hold, questions with streamed answers, and what FanReserve remembers.
+- **Delegated to:** Claude Code (Opus 5.6). Date: 23 December 2026.
+- **Plan check:** local branch only; the agent asks before every push, issue, pull request and settings change.
+- **Came back wrong / found:**
+  1. <what you noticed when you used the page>
+- **Caught by:** `tests/test_app.py`; the page was used in a real browser with a stand-in for the model; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** no model calls on 23 December. First used with real free models on 24 December: entry 12.
+
+### Entry 12 · First live runs of the page, and the plan's summary
+- **Task:** grade the saved golden answers again, use the page with real models, fix what was wrong in the planner's text.
+- **Delegated to:** Claude Code (Opus 5.6). Date: 24 December 2026.
+- **Plan check:** the agent asked before the live runs and before the fixes; I asked for the push.
+- **Came back wrong / found:**
+  1. The model's summary of a plan gave a Tuesday as "Wed" and showed raw `**` marks. Code writes it now (`docs/decisions/0015`).
+  2. The live check after that fix did not finish: one tool call per turn, and the planner stopped at its limit of 6 turns. Not fixed yet.
+  3. <what you noticed when you read the diff>
+- **Caught by:** using the page with a real model; the offline tests had passed both times; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** 43 calls on free models, 16 of them refused because the model was busy; $0.

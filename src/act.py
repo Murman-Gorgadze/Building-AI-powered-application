@@ -25,7 +25,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from . import llm
+from . import llm, memory, router
 from .guard import LIMIT_PER_MINUTE, RULE, allow, fence
 from .tools import Tool, ToolFailure, caller_key, invalid_arguments, tools_for, unknown_tool
 
@@ -84,20 +84,34 @@ SLOW_DOWN = ("Slow down: that is more than {limit} questions in a minute. Nothin
              "try again in a minute.")
 
 
-def act(question: str, caller: str | None = None, model=None) -> Reply:
+def act(question: str, caller: str | None = None, model=None, session: str | None = None, on_text=None) -> Reply:
+    """One question. With a `session` and a signed-in caller it is part of a conversation: the last turns and
+    the watched events go into the prompt, and the answer is remembered (docs/state-contract.md).
+    `on_text` receives the answer in pieces while it is written."""
     if not allow(caller or "anonymous"):                   # the guard, before any model call
         return Reply("stopped", SLOW_DOWN.format(limit=LIMIT_PER_MINUTE))
-    model = model or llm.complete_tools
+    model = model or router.complete                       # tests and golden runs pass one model instead
     allowed = tools_for(caller)
-    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
+    system, earlier = SYSTEM, []
+    remembers = bool(session and caller)
+    if remembers:
+        allowed = {**allowed, **memory.MEMORY_TOOLS}
+        system, earlier = SYSTEM + memory.known(caller), memory.recent_turns(caller, session)
+    messages = [{"role": "system", "content": system}, *earlier, {"role": "user", "content": question}]
+    streaming = {"on_text": on_text} if on_text else {}
     calls: list[dict] = []
     for _ in range(MAX_ROUNDS):
         try:
-            msg = model(messages, [t.schema() for t in allowed.values()])
+            msg = model(messages, [t.schema() for t in allowed.values()], **streaming)
         except llm.LLMUnavailable as err:
             return Reply("stopped", f"The model is unavailable ({err}). Run python -m src.reserve directly.", calls)
+        if msg.get("degraded"):                              # every model in the chain is down
+            return Reply("stopped", msg["content"], calls)
         if not msg["tool_calls"]:
-            return Reply("answered", (msg["content"] or "").strip() or EMPTY_REPLY, calls)
+            text = (msg["content"] or "").strip()
+            if remembers and text:
+                memory.add_turn(caller, session, question, text)
+            return Reply("answered", text or EMPTY_REPLY, calls)
         messages.append(as_assistant(msg))
         for c in msg["tool_calls"]:
             outcome = call_tool(c, allowed, caller)
@@ -114,6 +128,8 @@ def as_assistant(msg: dict) -> dict:
            "tool_calls": [{"id": c["id"], "type": "function",
                            "function": {"name": c["name"], "arguments": c["arguments"]}}
                           for c in msg["tool_calls"]]}
+    if msg.get("path"):                                      # who wrote it; src/llm.py removes it before sending
+        out["path"] = msg["path"]
     if msg.get("reasoning_details"):
         out["reasoning_details"] = msg["reasoning_details"]
     return out
@@ -137,8 +153,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("question")
     p.add_argument("--operator", default=os.environ.get("FANRESERVE_OPERATOR"),
                    help="signed-in operator id (stand-in for real sign-in); never comes from the model")
+    p.add_argument("--session", help="a name for this conversation; FanReserve then remembers its last turns for 24 hours")
     a = p.parse_args(argv)
-    reply = act(a.question, caller=a.operator)
+    if a.session and not a.operator:
+        p.error("--session needs --operator: only a signed-in operator's conversation is remembered")
+    reply = act(a.question, caller=a.operator, session=a.session)
     for c in reply.calls:
         print(f"tool {c['tool']} ok={c['ok']}" + (f" error={c['error']}" if c["error"] else ""))
     print(f"[{reply.status}] {reply.text}")

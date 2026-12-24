@@ -117,7 +117,7 @@ def test_complete_tools_logs_usage_and_returns_the_tool_calls(monkeypatch, usage
     tc = NS(id="t1", function=NS(name="check_reserve", arguments=json.dumps(GOOD)))
     resp = NS(usage=NS(prompt_tokens=300, completion_tokens=20),
               choices=[NS(message=NS(content=None, tool_calls=[tc], model_extra={}))])
-    monkeypatch.setattr(llm, "client", lambda: NS(chat=NS(completions=NS(create=lambda **kw: resp))))
+    monkeypatch.setattr(llm, "client", lambda path=None: NS(chat=NS(completions=NS(create=lambda **kw: resp))))
     msg = llm.complete_tools([{"role": "user", "content": "q"}], [])
     assert msg["tool_calls"] == [{"id": "t1", "name": "check_reserve", "arguments": json.dumps(GOOD)}]
     logged = json.loads(usage_log.read_text().splitlines()[-1])

@@ -1,0 +1,13 @@
+{
+ "backup": {
+  "model": "particle-ai/particle-1:free",
+  "judge_model": "nvidia/nemotron-3.5-super-vl:free",
+  "passed": 8,
+  "total": 10,
+  "unreachable": 2,
+  "median_s": 5.5,
+  "tokens_in": 2946,
+  "tokens_out": 193,
+  "measured": "2026-12-23"
+ }
+}
