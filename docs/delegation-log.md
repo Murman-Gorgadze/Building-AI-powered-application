@@ -116,7 +116,7 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
   2. <what you noticed when you read the diff>
 - **Caught by:** `tests/test_memory.py` and `tests/test_stream.py`; the code was broken on purpose in six ways and the tests failed each time; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
-- **Cost:** no paid calls. Streaming has not been tried with a real model yet: the free requests of the day were used up.
+- **Cost:** no paid calls. Streaming, a follow-up question and memory were tried with real free models on 24 December and worked.
 
 ### Entry 11 · The demo page
 - **Task:** one page for the demo: events with their decisions, the planner with a tick box for each hold, questions with streamed answers, and what FanReserve remembers.
@@ -126,4 +126,16 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
   1. <what you noticed when you used the page>
 - **Caught by:** `tests/test_app.py`; the page was used in a real browser with a stand-in for the model; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
-- **Cost:** no model calls. The page has not been used with a real model yet.
+- **Cost:** no model calls on 23 December. First used with real free models on 24 December: entry 12.
+
+### Entry 12 · First live runs of the page, and the plan's summary
+- **Task:** grade the saved golden answers again, use the page with real models, fix what was wrong in the planner's text.
+- **Delegated to:** Claude Code (Opus 5.6). Date: 24 December 2026.
+- **Plan check:** the agent asked before the live runs and before the fixes; I asked for the push.
+- **Came back wrong / found:**
+  1. The model's summary of a plan gave a Tuesday as "Wed" and showed raw `**` marks. Code writes it now (`docs/decisions/0015`).
+  2. The live check after that fix did not finish: one tool call per turn, and the planner stopped at its limit of 6 turns. Not fixed yet.
+  3. <what you noticed when you read the diff>
+- **Caught by:** using the page with a real model; the offline tests had passed both times; <...>
+- **Decision:** <kept / changed>, pending review by Tornike on the pull request.
+- **Cost:** 43 calls on free models, 16 of them refused because the model was busy; $0.
