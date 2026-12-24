@@ -303,3 +303,8 @@
 {"ts": "2026-12-24T07:08:22+00:00", "feature": "plan_holds", "path": "free", "model": "nvidia/nemotron-3.5-lightning:free", "tokens_in": 3175, "tokens_out": 111, "cost_usd": 0.0, "latency_ms": 2032, "ok": true}
 {"ts": "2026-12-24T07:08:23+00:00", "feature": "plan_holds", "path": "backup", "model": "particle-ai/particle-1:free", "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_ms": 834, "ok": false}
 {"ts": "2026-12-24T07:08:26+00:00", "feature": "plan_holds", "path": "free", "model": "nvidia/nemotron-3.5-lightning:free", "tokens_in": 3371, "tokens_out": 167, "cost_usd": 0.0, "latency_ms": 2708, "ok": true}
+{"ts": "2026-12-24T22:50:59+00:00", "feature": "plan_holds", "path": "backup", "model": "particle-ai/particle-1:free", "tokens_in": 1626, "tokens_out": 77, "cost_usd": 0.0, "latency_ms": 3352, "ok": true}
+{"ts": "2026-12-24T22:51:10+00:00", "feature": "plan_holds", "path": "backup", "model": "particle-ai/particle-1:free", "tokens_in": 2007, "tokens_out": 670, "cost_usd": 0.0, "latency_ms": 10498, "ok": true}
+{"ts": "2026-12-24T22:51:10+00:00", "feature": "plan_holds", "path": "backup", "model": "particle-ai/particle-1:free", "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_ms": 247, "ok": false}
+{"ts": "2026-12-24T22:51:12+00:00", "feature": "plan_holds", "path": "free", "model": "nvidia/nemotron-3.5-lightning:free", "tokens_in": 3035, "tokens_out": 92, "cost_usd": 0.0, "latency_ms": 1569, "ok": true}
+{"ts": "2026-12-24T22:51:13+00:00", "feature": "plan_holds", "path": "backup", "model": "particle-ai/particle-1:free", "tokens_in": 3358, "tokens_out": 4, "cost_usd": 0.0, "latency_ms": 847, "ok": true}

@@ -139,3 +139,17 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Caught by:** using the page with a real model; the offline tests had passed both times; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.
 - **Cost:** 43 calls on free models, 16 of them refused because the model was busy; $0.
+
+### Entry 13 · The planner's step limit, and the documents for the Repository Review
+- **Task:** finish what the end of semester handoff left open: the planner's limit of 6 turns ([#29](https://github.com/Murman-Gorgadze/Building-AI-powered-application/pull/29)), then check the case study and the README against the repo.
+- **Delegated to:** Claude Code (Opus 5.6). Context: `docs/HANDOFF-END-Tornike111.md`, the course repo, this repo. Date: 25 December 2026.
+- **Plan check:** the agent asked before the push and the pull request, and I said yes. It then pushed the branch and opened [#29](https://github.com/Murman-Gorgadze/Building-AI-powered-application/pull/29) itself, although `docs/TEAM-REPO.md` section 4 says the agent never pushes. We saw that afterwards; from then on I push.
+- **Came back wrong / found:**
+  1. The agent first advised turning off the required approval on `main`. The course guide asks for that rule, so it stays.
+  2. The case study said the delegation log covers every piece of work. The red-team session of 13 December has no entry.
+  3. On Windows two web tests fail now and then: the server refuses a request without reading its body. Found on `main` too. Not fixed yet.
+  4. In my live run of 25 December the planner needed 4 turns, so the new prompt helped and the higher limit was not needed. The agent's first computer could not make real model calls: Windows blocked a file the `openai` package needs.
+  5. <what you noticed when you read the diff>
+- **Caught by:** a new test that fails with 6 turns and passes with 12; reading the course guide; running the tests on Windows; <...>
+- **Decision:** <kept / changed>, pending review by Murman on the pull request.
+- **Cost:** one run of the live gate and one live plan (5 requests), on free models; $0.

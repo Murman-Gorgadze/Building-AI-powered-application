@@ -66,7 +66,7 @@ Why it is built this way: [docs/decisions/](docs/decisions/)
 | 10 | Least-Privilege Deployment | `src/guard.py`: `allow()`, `fence()`, `RULE` | `tests/test_guard.py`, `tests/test_finding.py`, [docs/red-team.md](docs/red-team.md) |
 | 11 | Portable Core | `src/providers.py`, `src/llm.py` | `tests/test_seam.py`, [docs/paths.md](docs/paths.md) |
 
-**Not yet:** none.
+**Still open in row 11 (Lab 11):** the golden set is measured on one path (`backup`), not two, and the decision that names our default path is not written, because it needs that second row.
 
 ## Does it work? (evidence)
 | What we measure | Result | Where |
@@ -74,7 +74,9 @@ Why it is built this way: [docs/decisions/](docs/decisions/)
 | Product tests | 245 pass, no key and no network | `tests/`, [CI](https://github.com/Murman-Gorgadze/Building-AI-powered-application/actions/workflows/ci.yml) |
 | Golden set, 11 December, on `main` | 9 of 10 in CI, threshold 0.70 | [docs/gate-proof.md](docs/gate-proof.md) |
 | Golden set, free `backup` model | 8 of 10, threshold 0.70. The other 2 were never answered: the model was busy. Answers of 23 December, graded on the 24th by the new judge ([0013](docs/decisions/0013-a-judge-tested-on-answers-we-know.md)) | [docs/paths.md](docs/paths.md) |
-| The hold planner with real models, on the page | 1 of 2 runs finished; the other stopped at its step limit and placed nothing | [handoff](docs/HANDOFF-END-Tornike111.md) |
+| Golden set, `backup`, 25 December, in CI | 8 of 10, threshold 0.70. One was never answered (model busy). In the other the model took "sold 0.85" as 0.85%, not 85%, and asked if we meant 85% | [run 51665577775](https://github.com/Murman-Gorgadze/Building-AI-powered-application/actions/runs/51665577775) on [#29](https://github.com/Murman-Gorgadze/Building-AI-powered-application/pull/29) |
+| The hold planner with real models, on the page | 1 of 2 runs finished; the other stopped at its step limit and placed nothing. The limit is now 12 turns, not 6 ([#29](https://github.com/Murman-Gorgadze/Building-AI-powered-application/pull/29)) | [handoff](docs/HANDOFF-END-Tornike111.md) |
+| The hold planner after [#29](https://github.com/Murman-Gorgadze/Building-AI-powered-application/pull/29), from the command line, 25 December | 1 run, finished: both expected holds proposed, 4 of 12 turns, about 17 s, $0. One successful run does not prove it is reliable | `logs/usage.jsonl`, 24 December 22:50 to 22:51 UTC |
 | The gate stops a bad change | 5 of 10, merge blocked | [docs/gate-proof.md](docs/gate-proof.md) |
 | Red team | 6 attacks: 4 failed, 1 fixed with a test, 1 open (no real sign-in) | [docs/red-team.md](docs/red-team.md) |
 | Cost of a question on the default model | about $0.0035 (5 questions, 7 calls, 13 December, at the listed price) | [docs/audit.md](docs/audit.md), `logs/usage.jsonl` |
