@@ -1,6 +1,6 @@
 # FanReserve · Case Study
 
-*DRAFT, 23 December 2026, written by Claude Code from the files in this repo, and compared with them again by Claude Code on 25 December. Murman and Tornike still have to check every sentence and rewrite the last section in their own words. Remove this line when that is done.*
+*DRAFT, 23 December 2026, written by Claude Code from the files in this repo, and compared with them again by Claude Code on 25 December. Tornike has read it and agrees. Murman still has to check it. Remove this line when that is done.*
 
 ## The problem
 A fan who goes to football every week can lose out when the big match sells out. An organiser can hold seats back for loyal fans, but a held seat that nobody needed is lost money. We assumed that this choice is made by gut feeling today; we have not interviewed an organiser. FanReserve gives the operator a decision, a number of seats and the reasons.

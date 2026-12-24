@@ -149,7 +149,7 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
   2. The case study said the delegation log covers every piece of work. The red-team session of 13 December has no entry.
   3. On Windows two web tests fail now and then: the server refuses a request without reading its body. Found on `main` too. Not fixed yet.
   4. In my live run of 25 December the planner needed 4 turns, so the new prompt helped and the higher limit was not needed. The agent's first computer could not make real model calls: Windows blocked a file the `openai` package needs.
-  5. <what you noticed when you read the diff>
-- **Caught by:** a new test that fails with 6 turns and passes with 12; reading the course guide; running the tests on Windows; <...>
-- **Decision:** <kept / changed>, pending review by Murman on the pull request.
+  5. One good live run does not prove that the planner is reliable.
+- **Caught by:** a new test that fails with 6 turns and passes with 12; reading the course guide; running the tests on Windows; running the planner live myself
+- **Decision:** kept, pending review by Murman on the pull request.
 - **Cost:** one run of the live gate and one live plan (5 requests), on free models; $0.
