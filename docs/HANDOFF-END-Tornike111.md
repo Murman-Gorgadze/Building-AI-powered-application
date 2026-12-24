@@ -2,7 +2,7 @@
 
 From Murman-Gorgadze, 24 December 2026. Written by Claude Code from the repo, the logs and today's live runs. The older handoffs in this folder are finished; this one replaces them.
 
-Branch: **`slice-readme-case-study`**. It holds everything below, so you need no other branch. There is no pull request yet.
+Branch: **`slice-readme-case-study`**. It holds everything below, so you need no other branch. The pull request to `main` is open from Murman's account, so you can approve it.
 
 **From today Murman can no longer work on this project. Everything that is still open is now yours,** except the few things only the repo owner can do (next section).
 
@@ -43,7 +43,7 @@ Branch: **`slice-readme-case-study`**. It holds everything below, so you need no
 
 The repo belongs to Murman's account and you have write access, so some things are closed to you. Please make sure these are settled **before Murman stops**:
 
-- [ ] **Open the pull request from Murman's account.** `main` needs one approval, and nobody can approve their own pull request. If Murman opens it, you can approve and merge it, also after pushing your own fixes to the branch.
+- [x] **Open the pull request from Murman's account.** `main` needs one approval, and nobody can approve their own pull request. You can approve and merge this one, also after pushing your own fixes to the branch.
 - [ ] **Make later pull requests possible.** Yours would have nobody to approve them, and the rule holds for admins too. Murman can either set the required approvals on `main` to 0 (keep the `test` check), or transfer the repo to you.
 - [ ] **The key for the live gate.** CI uses the repo secret `OPENROUTER_API_KEY`, set on 11 December. Agree whose key it is and that it stays valid. Only the owner can change it in Settings.
 - [ ] **Tell the instructor** that you continue alone, and ask what that changes for Demo Day and the grading.
@@ -59,7 +59,7 @@ The repo belongs to Murman's account and you have write access, so some things a
    ```
 2. **Fix the planner's step limit** (problem 1): `MAX_STEPS` and `GOAL_PROMPT` in `src/agent.py`, rule 4 in `docs/agent-contract.md`, and a test. Then one live plan on the page.
 3. **Get the pull request green and merge it.**
-   - Each run of the live gate uses about 27 of the key's 50 free requests a day (reset at 04:00 Tbilisi). Every push to an open pull request that changes `src/` or `evals/` starts it again, so push your fixes together.
+   - Each run of the live gate uses about 27 of the key's 50 free requests a day (reset at 04:00 Tbilisi). Every push to this pull request starts it again, even a change in `docs/` only, so push your fixes together. The first run was started on 24 December with most of the day's requests used, so expect it to be red: re-run it after 04:00 before you worry.
    - It can go red only because the free model is busy. Read the FAIL lines before you change any code.
 4. **Tag `main`,** only with green CI: `lab6-streaming-state`, `lab7-agent-loop`, `lab8-optimization`, `lab11-portable`.
 5. **Your journal.** `docs/journal/` has no file from you. Write it yourself.
