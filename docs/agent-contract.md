@@ -5,6 +5,7 @@
 3. **What must wait for a yes:** `place_hold`. A wrong hold takes seats off sale that would have sold. The loop does not have this tool; only `confirm()` in `src/agent.py` can run it.
 4. **The most steps:** six model turns. A loop that runs out leaves no plan, so there is nothing half-finished to approve.
 5. **What the operator sees first,** one line per hold: `a-1b2c3d4e  HOLD 5,000 seats · ucl-1 · football, tier 1 · Fri 2026-10-23 · 50,000 capacity, 85% sold, 21 days out · score 78`
+6. **The summary under the plan** is written by `summary()` in `src/agent.py`, not by the model: the period checked, the total, and each event left out with its score. A RESERVE event the model did not propose is named as missed (`docs/decisions/0015`).
 
 | A parked plan | In code | Test in `tests/test_agent.py` |
 |---|---|---|

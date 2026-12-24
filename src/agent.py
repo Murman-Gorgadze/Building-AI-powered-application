@@ -23,16 +23,18 @@ from pathlib import Path
 from . import holds, llm, router
 from .act import SLOW_DOWN, as_assistant, call_tool
 from .guard import LIMIT_PER_MINUTE, RULE, allow, fence
-from .tools import caller_key
+from .tools import ToolFailure, caller_key
 
 GOAL_PROMPT = """You are FanReserve's hold planner, working for a ticketing operator.
 Work in steps: list the events in the period, call check_reserve once for each event with exactly
 the facts listed, then call propose_hold for each event that scored RESERVE and no other.
 Never compute a score or a seat count yourself. A proposed hold is NOT placed: the operator decides
-afterwards, so never say a hold is placed. Finish with two or three sentences in the operator's
-language: what you proposed, what you left out, and why.
+afterwards, so never say a hold is placed. When every event is dealt with, reply with the one word
+DONE: the operator reads a summary written by our code, not by you. Only if you found no events, or
+the period is not clear, say that instead, in one plain sentence in the operator's language.
 """ + RULE
 
+NO_EVENTS = "I found no events to review. Name a period, such as 20 to 31 October 2026."
 MAX_STEPS = 6
 PLAN_LIFETIME_S = 15 * 60      # a yes to an old plan is a yes to old sales figures
 
@@ -70,6 +72,29 @@ def take_plan(operator: str) -> list[dict] | None:
     return plan["actions"] if time.time() < plan["expires_at"] else None
 
 
+# ---------------------------------------------------------------- the summary: code, not the model (0015)
+
+def summary(proposed: dict[str, dict], listed: dict[str, None], periods: list[str]) -> str:
+    """What the operator reads under the plan. Every fact comes from the rules. A RESERVE event the model
+    did not propose is named, so a forgotten event is seen."""
+    seats = sum(a["seats"] for a in proposed.values())
+    count = f"{len(proposed)} hold{'' if len(proposed) == 1 else 's'}, {seats:,} seats in total" if proposed else "no holds"
+    looked = f"Checked {' and '.join(periods)}: {len(listed)} event{'' if len(listed) == 1 else 's'}. " if listed else ""
+    lines = [f"{looked}Proposed {count}."]
+    left_out = [e for e in holds.overview()["events"] if e["event_id"] in listed and e["event_id"] not in proposed]
+    if left_out:
+        lines += ["", "Left out:"]
+    for e in left_out:
+        if e["held"]:
+            why = f"already has a hold of {e['held']:,} seats"
+        elif e["action"] == "RESERVE":
+            why = f"RESERVE, score {e['score']}: the planner missed this one. Make a new plan to include it"
+        else:
+            why = f"{e['action']}, score {e['score']}"
+        lines.append(f"{e['event_id']} · {e['category']}, tier {e['tier']} · {e['day']} · {why}")
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------- the loop
 
 def run(goal: str, operator: str, model=None, max_steps: int = MAX_STEPS) -> Plan:
@@ -82,6 +107,8 @@ def run(goal: str, operator: str, model=None, max_steps: int = MAX_STEPS) -> Pla
     schemas = [t.schema() for t in holds.LOOP_TOOLS.values()]
     messages = [{"role": "system", "content": GOAL_PROMPT}, {"role": "user", "content": goal}]
     proposed: dict[str, dict] = {}                       # event_id -> action
+    listed: dict[str, None] = {}                         # every event the loop was shown, in order
+    periods: list[str] = []
     trace: list[dict] = []
     for step in range(1, max_steps + 1):
         try:
@@ -91,10 +118,15 @@ def run(goal: str, operator: str, model=None, max_steps: int = MAX_STEPS) -> Pla
         if msg.get("degraded"):
             return Plan("stopped", msg["content"], trace=trace)
         if not msg["tool_calls"]:
+            if not proposed and not listed:              # nothing to summarise: no events, or an unclear period
+                return Plan("answered", (msg["content"] or "").strip() or NO_EVENTS, trace=trace)
+            try:
+                text = summary(proposed, listed, periods)
+            except ToolFailure:
+                return Plan("stopped", "The event list cannot be read. There is no plan and nothing was placed.", trace=trace)
             if proposed:
                 park(operator, list(proposed.values()))
-            return Plan("needs_confirmation" if proposed else "answered", (msg["content"] or "").strip(),
-                        list(proposed.values()), trace)
+            return Plan("needs_confirmation" if proposed else "answered", text, list(proposed.values()), trace)
         messages.append(as_assistant(msg))
         for call in msg["tool_calls"]:
             outcome = call_tool(call, holds.LOOP_TOOLS, operator)
@@ -103,6 +135,11 @@ def run(goal: str, operator: str, model=None, max_steps: int = MAX_STEPS) -> Pla
                 key = hashlib.sha256(json.dumps([r["event_id"], r["seats"]]).encode()).hexdigest()[:8]
                 proposed[r["event_id"]] = {"id": f"a-{key}", "event_id": r["event_id"], "seats": r["seats"],
                                            "summary": r["summary"]}      # the same event twice is one action
+            if outcome["ok"] and call["name"] == "list_events":
+                listed.update(dict.fromkeys(e["event_id"] for e in outcome["result"]["events"]))
+                asked = json.loads(call["arguments"])
+                period = f"{asked['from_day']} to {asked['to_day']}"
+                periods += [period] if period not in periods else []
             trace.append({"step": step, "tool": call["name"], "ok": outcome["ok"], "error": outcome["error"]})
             messages.append({"role": "tool", "tool_call_id": call["id"],
                              "content": fence(json.dumps(outcome["result"] if outcome["ok"] else {"error": outcome["error"]}))})

@@ -134,3 +134,45 @@ def test_no_operator_no_plan_and_the_holds_file_never_names_the_operator():
     assert run("plan", "", model=scripted([UCL], "x")).status == "stopped"
     confirm(OP, ids(planned(UCL)))
     assert OP not in holds.holds_path().read_text()
+
+
+OCTOBER = ("list_events", {"from_day": "2026-10-20", "to_day": "2026-10-31"})
+WRONG = "**Proposed**: thr-1 (Wed 2026-10-27) is placed."          # what a real model wrote on 2026-12-24: it is a Tuesday
+
+
+def test_the_summary_is_written_by_code_not_by_the_model():
+    plan = run("plan", OP, model=scripted([OCTOBER], [UCL, CON], WRONG))
+    assert plan.text.splitlines() == [
+        "Checked 2026-10-20 to 2026-10-31: 4 events. Proposed 2 holds, 6,000 seats in total.", "", "Left out:",
+        "rug-1 · rugby, tier 2 · Sun 2026-10-25 · WATCH, score 42",
+        "thr-1 · theatre, tier 3 · Tue 2026-10-27 · SKIP, score 12"]
+
+
+def test_a_reserve_event_the_model_forgot_is_named():
+    plan = run("plan", OP, model=scripted([OCTOBER], [UCL], "DONE"))
+    assert "con-1 · concert, tier 2 · Sat 2026-10-24 · RESERVE, score 65: the planner missed this one" in plan.text
+    assert "Proposed 1 hold, 5,000 seats" in plan.text and [a["event_id"] for a in plan.proposed] == ["ucl-1"]
+
+
+def test_an_event_already_held_is_left_out_with_that_reason():
+    confirm(OP, ids(planned(UCL)))
+    plan = run("plan", OP, model=scripted([OCTOBER], [CON], "DONE"))
+    assert "ucl-1 · football, tier 1 · Fri 2026-10-23 · already has a hold of 5,000 seats" in plan.text
+
+
+def test_nothing_to_propose_is_said_by_code_and_no_events_by_the_model():
+    late = ("list_events", {"from_day": "2026-10-25", "to_day": "2026-10-31"})
+    assert "2 events. Proposed no holds." in run("plan", OP, model=scripted([late], WRONG)).text
+    assert run("plan", OP, model=scripted("Which dates?")).text == "Which dates?"
+    assert run("plan", OP, model=scripted("")).text == agent.NO_EVENTS
+
+
+def test_an_event_list_that_breaks_leaves_no_plan(monkeypatch, tmp_path):
+    turns = scripted([OCTOBER], [UCL], "DONE")
+
+    def model(messages, schemas):
+        if len(messages) > 4:
+            monkeypatch.setattr(holds, "EVENTS_PATH", tmp_path / "gone.json")
+        return turns(messages, schemas)
+    plan = run("plan", OP, model=model)
+    assert plan.status == "stopped" and confirm(OP, ["a-anything"]) is None

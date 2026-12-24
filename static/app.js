@@ -45,7 +45,7 @@ $("plan-form").onsubmit = async ev => {
   ev.preventDefault();
   const button = ev.submitter || ev.target.querySelector("button");
   button.disabled = true;
-  $("plan").replaceChildren(el("p", "Checking the events. This can take half a minute.", "quiet"));
+  $("plan").replaceChildren(el("p", "Checking the events. This can take a minute or more.", "quiet"));
   try { showPlan(await call("POST", "/plan", { goal: $("goal").value })); }
   catch (err) { $("plan").replaceChildren(el("p", err.message, "bad")); }
   button.disabled = false;
