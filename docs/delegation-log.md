@@ -134,7 +134,7 @@ One entry per delegation that mattered. HW1's own log is `hw1/Murman-Gorgadze/de
 - **Plan check:** the agent asked before the live runs and before the fixes; I asked for the push.
 - **Came back wrong / found:**
   1. The model's summary of a plan gave a Tuesday as "Wed" and showed raw `**` marks. Code writes it now (`docs/decisions/0015`).
-  2. The live check after that fix did not finish: one tool call per turn, and the planner stopped at its limit of 6 turns. Not fixed yet.
+  2. The live check after that fix did not finish: one tool call per turn, and the planner stopped at its limit of 6 turns. Fixed on 25 December (`docs/decisions/0016`), not yet tried live.
   3. <what you noticed when you read the diff>
 - **Caught by:** using the page with a real model; the offline tests had passed both times; <...>
 - **Decision:** <kept / changed>, pending review by Tornike on the pull request.

@@ -33,7 +33,7 @@ Branch: **`slice-readme-case-study`**. It holds everything below, so you need no
 
 ## Known problems
 
-1. **The planner can run out of steps.** It has 6 model turns. When the model makes one tool call per turn, our 4 events need about 8. Today's second run stopped there: no plan, nothing placed, so it failed safely, but it would look bad on Demo Day. Proposed fix: allow 12 turns and ask the model to check all events in one turn. **Not done. It changes rule 4 of `docs/agent-contract.md`, so it is your decision now.**
+1. **The planner can run out of steps.** It has 6 model turns. When the model makes one tool call per turn, our 4 events need about 8. Today's second run stopped there: no plan, nothing placed, so it failed safely, but it would look bad on Demo Day. Proposed fix: allow 12 turns and ask the model to check all events in one turn. **Update, 25 December: done in code and tests (`docs/decisions/0016`). The live plan on the page is still to run.**
 2. **Slow.** A finished plan took 51 seconds. Answers took 4 to 16 seconds, and then the text appears almost at once, so the streaming is hard to see.
 3. **Thin answers.** Asked "how busy is 24 October, and why?", the model said only "Saturday, 22 points".
 4. **The default path, `cheap`, is a paid model.** On 23 December one live run used it by mistake. For free runs always set `FANRESERVE_PATH=backup`.
